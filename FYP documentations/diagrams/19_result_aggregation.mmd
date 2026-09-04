@@ -1,0 +1,35 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#e8eaf6', 'primaryTextColor': '#1a237e', 'primaryBorderColor': '#3f51b5', 'lineColor': '#3f51b5' }}}%%
+flowchart TD
+    A[Module Scores<br/>deepfake + ai_gen + audio] --> B[Cross-Validation Guard]
+    B --> C{ai_score > 0.75<br/>AND fake_frame_ratio < 0.5?}
+    C -->|Yes| D[Demote to Uncertain<br/>Reduce false positives]
+    C -->|No| E[Temporal Inconsistency Penalty]
+    E --> F{temporal_score > 0.5<br/>AND overall > 0.4?}
+    F -->|Yes| G[Add penalty<br/>temporal_score * 0.07]
+    F -->|No| H[Audio-Visual Blending]
+    G --> H
+    D --> H
+    H --> I{Audio confident<br/>>= 0.55?}
+    I -->|Yes| J[Blend: 0.8 * visual + 0.2 * audio]
+    I -->|No| K[Use visual score only]
+    J --> L[Overall Score]
+    K --> L
+    L --> M{Score Range}
+    M -->|>= 0.7| N[High Threat]
+    M -->|>= 0.4| O[Medium Threat]
+    M -->|< 0.4| P[Low Threat]
+    N --> Q[Determine Verdict]
+    O --> Q
+    P --> Q
+    Q --> R{Model Predictions}
+    R -->|AI-only + AI-Generated| S[AI-Generated Content]
+    R -->|Low quality input| T[Low Quality / Inconclusive]
+    R -->|Low evidence or uncertain| U[Review Needed]
+    R -->|Visual = Fake| V[Likely Manipulated]
+    R -->|Visual = Real| W[Likely Authentic]
+
+    style N fill:#ffcdd2,stroke:#c62828
+    style O fill:#fff9c4,stroke:#f9a825
+    style P fill:#c8e6c9,stroke:#2e7d32
+    style V fill:#ffcdd2,stroke:#c62828
+    style W fill:#c8e6c9,stroke:#2e7d32

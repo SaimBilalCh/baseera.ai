@@ -1,0 +1,5 @@
+venv
+.env
+outputs/deepfake_detector/checkpoints/best_model.bak
+outputs/deepfake_detector/checkpoints/best_model.bak2
+outputs/deepfake_detector/checkpoints/best_model.bak3

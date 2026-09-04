@@ -1,0 +1,37 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#e8eaf6', 'primaryTextColor': '#1a237e', 'primaryBorderColor': '#3f51b5', 'lineColor': '#3f51b5' }}}%%
+flowchart TD
+    A[EfficientNet-B0 Baseline<br/>Test F1: 85.29%] --> B{Attempt 1: Hard Mining<br/>Retrain}
+    B -->|FP 5 -> 10| C[REVERTED]
+    C --> D{Attempt 2: Gentle<br/>Fine-Tune A/B}
+    D -->|Test regression| E[REVERTED]
+    E --> F{Attempt 3: Sharpness<br/>Floor Retrain}
+    F -->|F1 85.29 -> 81.69| G[REVERTED]
+    G --> H{Attempt 4: Difficulty<br/>Rebalance}
+    H -->|F1 -> 71.43, FP doubled| I[REVERTED]
+    I --> J{Attempt 5: Category<br/>Mining}
+    J -->|Test regression| K[REVERTED]
+    K --> L{Attempts 6-9: TTA,<br/>Compression, ViT Init, EMA}
+    L -->|All reverted or null| M[REVERTED / NULL]
+    M --> N{Attempt 10: Dataset<br/>Expansion}
+    N -->|Specificity collapse| O[REVERTED]
+    O --> P{Attempt 11: V2<br/>Preprocessing Retrain}
+    P -->|Specificity 67.92%| Q[DISCARDED]
+    Q --> R{B0 Baseline Superseded<br/>Val F1 74.84%}
+    R -->|DINOv2 ViT-S/14 Retrain<br/>Val F1 86.08%| S2[DINOv2 ViT-S/14<br/>DEPLOYED<br/>Test F1 83.75%]
+
+    T[Swin Transformer<br/>AI Image Baseline<br/>F1: 81.25%] --> U{DINOv2 + LogReg<br/>Candidate}
+    U -->|F1: 93.94% val<br/>92.54% test| V[ADOPTED]
+
+    style A fill:#e3f2fd,stroke:#1565c0
+    style S2 fill:#c8e6c9,stroke:#2e7d32
+    style T fill:#f3e5f5,stroke:#7b1fa2
+    style V fill:#c8e6c9,stroke:#2e7d32
+    style C fill:#ffcdd2,stroke:#c62828
+    style E fill:#ffcdd2,stroke:#c62828
+    style G fill:#ffcdd2,stroke:#c62828
+    style I fill:#ffcdd2,stroke:#c62828
+    style K fill:#ffcdd2,stroke:#c62828
+    style M fill:#ffcdd2,stroke:#c62828
+    style O fill:#ffcdd2,stroke:#c62828
+    style Q fill:#ffcdd2,stroke:#c62828
+    style R fill:#fff9c4,stroke:#f9a825

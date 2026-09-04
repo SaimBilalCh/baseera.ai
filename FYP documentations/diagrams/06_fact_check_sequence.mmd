@@ -1,0 +1,33 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#e8eaf6', 'primaryTextColor': '#1a237e', 'primaryBorderColor': '#3f51b5', 'lineColor': '#3f51b5' }}}%%
+sequenceDiagram
+    participant B as Backend
+    participant DG as Deepgram API
+    participant GM as Groq LLM
+    participant SP as SerpApi
+    participant WS as WebSocket
+
+    Note over B,WS: Stage 1 - Transcription
+    B->>DG: POST /listen (nova-3, multilingual)
+    DG-->>B: Transcription + timestamps + language
+
+    Note over B,WS: Stage 2 - Claim Extraction
+    B->>GM: Extract factual claims (temperature=0.0)
+    GM-->>B: JSON claims[] (max 8 claims)
+
+    Note over B,WS: Stage 3 - Web Search
+    loop For Each Claim
+        B->>SP: Google search (locale-aware)
+        SP-->>B: Top 5 organic results
+    end
+
+    Note over B,WS: Stage 4 - Verification
+    loop For Each Claim
+        B->>GM: Verify claim against search results
+        GM-->>B: Verdict (SUPPORTED/REFUTED/MIXED/UNVERIFIABLE) + confidence
+    end
+
+    Note over B,WS: Stage 5 - Aggregation
+    B->>B: Importance-weighted verdict computation
+    B->>B: Overall status determination
+
+    B->>WS: Fact-check report streamed to frontend

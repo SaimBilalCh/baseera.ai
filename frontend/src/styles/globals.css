@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-sofia);
+  --font-serif: var(--font-sofia);
+  --font-mono: var(--font-sofia);
+}
+
+:root {
+  --background: #dbe0fe;
+  --foreground: #373274;
+  --primary: #373274;
+  --primary-foreground: #ffffff;
+  --secondary: #eff0fe;
+  --muted-foreground: #6662b0;
+}
+
+@utility text-shadow-lg {
+  text-shadow: 0 4px 12px rgba(55, 50, 116, 0.25);
+}
+
+@utility text-shadow-sm {
+  text-shadow: 0 2px 4px rgba(55, 50, 116, 0.15);
+}
+
+html {
+  scroll-behavior: smooth;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+body {
+  background-image: url('/image.png');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-color: var(--background);
+  color: var(--foreground);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Accessible & Modern Custom Focus Rings */
+*:focus-visible {
+  outline:none;
+  outline-offset: 2px;
+}
+
+/* Smooth Transitions for interactive elements */
+a, button, input, textarea, select {
+  transition-property: color, background-color, text-decoration-color, fill, opacity, box-shadow, transform;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-duration: 200ms;
+}
+
+/* Frosted lavender glass surface — blends into the background naturally */
+.glass-panel {
+  background: rgba(219, 224, 254, 0.55);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.50);
+  box-shadow: 0 8px 32px -4px rgba(55, 50, 116, 0.10);
+}
+
+.glass-panel-hover {
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.glass-panel-hover:hover {
+  background: rgba(219, 224, 254, 0.507);
+  border-color: rgba(255, 255, 255, 0.65);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 40px -6px rgba(55, 50, 116, 0.14);
+}
+
+/* Navbar — slightly more opaque lavender so text is always readable */
+.navbar-glass {
+  background: rgba(219, 224, 254, 0.678);
+  backdrop-filter: blur(24px) saturate(1.8);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 4px 24px -4px rgba(55, 50, 116, 0.12);
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(219, 224, 254, 0.4);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(55, 50, 116, 0.3);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(55, 50, 116, 0.5);
+}
+
+/* Feature card surface — lavender-tinted, visually distinct from bg */
+.card-surface {
+  background: rgba(219, 224, 254, 0.60);
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  box-shadow: 0 4px 20px -4px rgba(55, 50, 116, 0.10);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.card-surface:hover {
+  background: rgba(219, 224, 254, 0.78);
+  border-color: rgba(255, 255, 255, 0.68);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px -4px rgba(55, 50, 116, 0.13);
+}
+
+/* Featured/hero card — strongest lavender surface with deeper contrast */
+.featured-card {
+  background: rgba(219, 224, 254, 0.75);
+  backdrop-filter: blur(24px) saturate(1.5);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  border: 1.5px solid rgba(255, 255, 255, 0.60);
+  box-shadow: 0 12px 40px -6px rgba(55, 50, 116, 0.14);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}

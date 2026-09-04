@@ -1,0 +1,36 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#e8eaf6', 'primaryTextColor': '#1a237e', 'primaryBorderColor': '#3f51b5', 'lineColor': '#3f51b5' }}}%%
+flowchart TB
+    subgraph Visual["Visual Detection"]
+        direction TB
+        FC[Face Crops<br/>224x224] --> EN[DINOv2 ViT-S/14<br/>Backbone]
+        EN --> FP[Frame Probabilities<br/>P-deepfake per frame]
+        FP --> TA[Track Aggregation<br/>mean + temporal consistency]
+        TA --> VA[Video Aggregation<br/>weighted_evidence]
+    end
+
+    subgraph AIDet["AI Detection"]
+        direction TB
+        FF[Full Frames<br/>224x224] --> DN[DINOv2 ViT-B/14<br/>Frozen Backbone]
+        DN --> CLS[CLS Token<br/>768-dim]
+        CLS --> LR[Logistic Regression<br/>P(real)]
+        LR --> AIA[AI Score<br/>Mean aggregation]
+    end
+
+    subgraph AudioDet["Audio Detection"]
+        direction TB
+        AU[Audio Track<br/>16kHz mono] --> FFmpeg[FFmpeg<br/>Extraction]
+        FFmpeg --> XLS[XLS-R-300M<br/>Front-end]
+        XLS --> KAN[KAN-AASIST<br/>Back-end]
+        KAN --> AS[Audio Score<br/>Bonafide/Spoof]
+    end
+
+    VA --> Fusion[Cross-Model Fusion]
+    AIA --> CV[Cross-Validation Guard<br/>ai_score > 0.75 filters FP]
+    AS --> Blend[Audio-Visual Blend<br/>80% visual + 20% audio]
+    CV --> Blend
+    Blend --> Overall[Overall Threat Level<br/>High >= 0.7, Medium >= 0.4, Low < 0.4]
+
+    style Visual fill:#fff3e0,stroke:#e65100
+    style AIDet fill:#f3e5f5,stroke:#7b1fa2
+    style AudioDet fill:#e0f2f1,stroke:#00695c
+    style Overall fill:#c8e6c9,stroke:#2e7d32

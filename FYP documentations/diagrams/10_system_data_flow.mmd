@@ -1,0 +1,20 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#e8eaf6', 'primaryTextColor': '#1a237e', 'primaryBorderColor': '#3f51b5', 'lineColor': '#3f51b5' }}}%%
+flowchart LR
+    A[User Input<br/>URL or File] --> B[Video Acquisition<br/>yt-dlp or Upload]
+    B --> C[Preprocessing<br/>Frame Sampling + Face Detection]
+    C --> D1[Deepfake Detector<br/>Face Crops]
+    C --> D2[AI Detector<br/>Full Frames]
+    C --> D3[Audio Detector<br/>Audio Track]
+    D1 --> E[Cross-Model Fusion]
+    D2 --> E
+    D3 --> E
+    E --> F[Grad-CAM<br/>Explainability]
+    F --> G[Report JSON<br/>All Modules]
+    G --> H[WebSocket<br/>Progress Stream]
+    H --> I[Frontend<br/>Results Display]
+
+    style A fill:#e3f2fd,stroke:#1565c0
+    style D1 fill:#fff3e0,stroke:#e65100
+    style D2 fill:#f3e5f5,stroke:#7b1fa2
+    style D3 fill:#e0f2f1,stroke:#00695c
+    style I fill:#c8e6c9,stroke:#2e7d32

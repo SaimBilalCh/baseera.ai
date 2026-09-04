@@ -1,0 +1,53 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#e8eaf6', 'primaryTextColor': '#1a237e', 'primaryBorderColor': '#3f51b5', 'lineColor': '#3f51b5' }}}%%
+sequenceDiagram
+    participant U as User
+    participant F as Frontend
+    participant B as Backend
+    participant DL as yt-dlp
+    participant PP as Preprocessing
+    participant DF as Deepfake Detector
+    participant AI as AI Detector
+    participant AU as Audio Detector
+    participant EC as Explainability
+
+    U->>F: Submit URL + Analysis Type
+    F->>B: POST /analyze {url, analyses}
+    B->>F: WS: progress_key
+
+    rect rgb(227, 242, 253)
+    Note over B,F: Stage 1 - Video Acquisition (8-18%)
+    B->>DL: Download video
+    DL-->>B: Video file
+    B->>F: WS: progress + thumbnail
+    end
+
+    rect rgb(243, 229, 245)
+    Note over B,F: Stage 2 - Preprocessing (18-20%)
+    B->>PP: Extract frames + detect faces
+    PP-->>B: Face crops + full frames
+    end
+
+    rect rgb(255, 243, 224)
+    Note over B,F: Stage 3 - Parallel Detection (20-45%)
+    par Visual Detection
+        B->>DF: Analyze face crops
+        DF-->>B: Deepfake score
+    and AI Detection
+        B->>AI: Analyze full frames
+        AI-->>B: AI-generated score
+    and Audio Detection (Background)
+        B->>AU: Analyze audio track
+        AU-->>B: Audio spoof score
+    end
+    end
+
+    rect rgb(232, 245, 233)
+    Note over B,F: Stage 4 - Fusion + Report (45-100%)
+    B->>B: Cross-model fusion + verdict
+    B->>EC: Generate Grad-CAM heatmaps
+    EC-->>B: Heatmap images
+    B->>F: WS: progress 100%
+    B->>F: Report JSON
+    end
+
+    F->>U: Redirect to /results

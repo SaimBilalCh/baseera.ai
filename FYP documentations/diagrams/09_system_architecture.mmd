@@ -1,0 +1,52 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#e8eaf6', 'primaryTextColor': '#1a237e', 'primaryBorderColor': '#3f51b5', 'lineColor': '#3f51b5', 'secondaryColor': '#f3e5f5', 'tertiaryColor': '#e0f2f1' }}}%%
+graph TB
+    subgraph Frontend["Frontend - Next.js 16 - localhost:3000"]
+        UI[React UI<br/>TypeScript + Tailwind CSS]
+        Auth[Firebase Auth]
+        PDF[PDF Generation]
+    end
+
+    subgraph Backend["Backend - FastAPI - localhost:8000"]
+        API[REST API + WebSocket]
+        Pipeline[Detection Pipeline]
+        Plugin[Plugin Registry]
+        Explain[Grad-CAM Explainability]
+    end
+
+    subgraph Models["ML Models"]
+        DF[DINOv2 ViT-S/14<br/>Deepfake Detector]
+        DINO[DINOv2 ViT-B/14<br/>+ Logistic Regression]
+        Audio[Spectra-AASIST3<br/>ONNX Audio Detector]
+    end
+
+    subgraph External["External APIs"]
+        DG[Deepgram API<br/>Transcription]
+        GM[Groq LLM<br/>Fact-Check LLM]
+        SP[SerpApi<br/>Web Search]
+    end
+
+    subgraph Storage["Storage"]
+        DB[(PostgreSQL<br/>baseera)]
+        FS[File System<br/>uploads + weights]
+    end
+
+    UI <-->|HTTP + WebSocket| API
+    Auth <-->|Firebase SDK| UI
+    API --> Pipeline
+    Pipeline --> Plugin
+    Plugin --> DF
+    Plugin --> DINO
+    Plugin --> Audio
+    Pipeline --> Explain
+    API --> DB
+    API --> FS
+    Pipeline --> DG
+    Pipeline --> GM
+    Pipeline --> SP
+    PDF --> UI
+
+    style Frontend fill:#e3f2fd,stroke:#1565c0
+    style Backend fill:#f3e5f5,stroke:#7b1fa2
+    style Models fill:#fff3e0,stroke:#e65100
+    style External fill:#e0f2f1,stroke:#00695c
+    style Storage fill:#fce4ec,stroke:#c62828

@@ -1,0 +1,12 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#e8eaf6', 'primaryTextColor': '#1a237e', 'primaryBorderColor': '#3f51b5', 'lineColor': '#3f51b5' }}}%%
+flowchart LR
+    A[DINOv2 ViT-S/14<br/>Feature Maps] --> B[Grad-CAM<br/>pytorch_grad_cam]
+    B --> C[Gradient-weighted<br/>Activation Heatmap]
+    C --> D[Overlay on<br/>Original Crop]
+    D --> E[Save as<br/>gradcam_i.jpg]
+    E --> F[Include in<br/>Report JSON]
+    F --> G[Frontend<br/>ExplanationModal]
+
+    style A fill:#e3f2fd,stroke:#1565c0
+    style B fill:#f3e5f5,stroke:#7b1fa2
+    style G fill:#c8e6c9,stroke:#2e7d32

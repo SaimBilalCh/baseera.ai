@@ -1,0 +1,26 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#e8eaf6', 'primaryTextColor': '#1a237e', 'primaryBorderColor': '#3f51b5', 'lineColor': '#3f51b5', 'secondaryColor': '#f3e5f5', 'tertiaryColor': '#e0f2f1' }}}%%
+flowchart TD
+    A[Raw Video File] --> B[Video Decode<br/>OpenCV + FFmpeg fallback]
+    B --> C[Adaptive Frame Sampler<br/>1.5fps if < 10s, 1.0fps if < 30s, 0.5fps otherwise]
+    C --> D[Sample 24-48 candidate frames<br/>uniformly across timeline]
+    D --> E[BlazeFace Primary Detection<br/>short-range model_selection=0]
+    E --> F{Faces Found?}
+    F -->|No| G[Full-range Fallback<br/>model_selection=1]
+    F -->|Yes| H[Face Candidate Building]
+    G --> I{Faces Found?}
+    I -->|No| J[MTCNN Fallback<br/>min_face=56, factor=0.9]
+    I -->|Yes| H
+    J --> K{Faces Found?}
+    K -->|No| L[AI-Only Full-Frame Path]
+    K -->|Yes| H
+    H --> M[Face Tracking<br/>Hungarian IOU Matching<br/>max 3 tracks, min 3 frames]
+    M --> N[Track Ranking<br/>0.6 quality + 0.4 temporal]
+    N --> O[Quality Scoring per Frame<br/>conf + area + position + sharpness]
+    O --> P[Face Crop with 30% Margin]
+    P --> Q[Resize 224x224]
+    Q --> R[ImageNet Normalize<br/>mean 0.485,0.456,0.406<br/>std 0.229,0.224,0.225]
+    R --> S[Model-Ready Face Crops]
+
+    style A fill:#e3f2fd,stroke:#1565c0
+    style L fill:#e0f2f1,stroke:#00695c
+    style S fill:#c8e6c9,stroke:#2e7d32

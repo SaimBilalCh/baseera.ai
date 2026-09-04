@@ -1,0 +1,36 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#e8eaf6', 'primaryTextColor': '#1a237e', 'primaryBorderColor': '#3f51b5', 'lineColor': '#3f51b5' }}}%%
+sequenceDiagram
+    participant U as User
+    participant F as Frontend
+    participant B as Backend
+    participant D as Deepfake Detector
+    participant E as Explainability
+
+    U->>F: Submit URL / Upload
+    F->>B: POST /analyze
+    B->>B: Create Job + WebSocket key
+
+    B->>F: WS: progress 8% - Fetching video
+    B->>B: Download via yt-dlp / Save upload
+
+    B->>F: WS: progress 18% - Preprocessing
+    B->>B: Adaptive frame sampling
+    B->>B: BlazeFace + MTCNN face detection
+    B->>B: Face tracking + quality scoring
+    B->>B: Representative frame selection
+
+    B->>F: WS: progress 20% - Visual detection
+    par Parallel Inference
+        B->>D: Deepfake detector (face crops)
+        D-->>B: Video score + per-frame probs
+    and
+        B->>B: AI detector (full frames) runs in parallel
+    end
+
+    B->>B: Cross-model fusion + verdict
+    B->>E: Generate Grad-CAM heatmaps
+    E-->>B: Heatmap JPEGs
+
+    B->>F: WS: progress 100% - Complete
+    B->>F: Report JSON with all modules
+    F->>U: Redirect to Results page

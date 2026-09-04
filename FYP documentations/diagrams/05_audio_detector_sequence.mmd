@@ -1,0 +1,32 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#e8eaf6', 'primaryTextColor': '#1a237e', 'primaryBorderColor': '#3f51b5', 'lineColor': '#3f51b5' }}}%%
+sequenceDiagram
+    participant B as Backend
+    participant F as FFmpeg
+    participant A as Audio Preprocessing
+    participant S as Spectra-AASIST3 ONNX
+    participant WS as WebSocket
+
+    B->>F: Extract audio from video
+    F-->>B: 16kHz mono WAV
+    B->>A: Apply pre-emphasis filter (0.97)
+    A-->>B: Pre-emphasized audio
+
+    alt Short clip <= 6s
+        B->>A: Single deterministic window
+        A-->>B: 1 window (64600 samples)
+    else Longer clip
+        B->>A: Up to 4 evenly-spaced windows
+        A-->>B: 4 windows (64600 samples each)
+    end
+
+    loop For Each Window
+        B->>S: ONNX inference (4 threads)
+        S-->>B: 2 logits [spoof, bonafide]
+    end
+
+    B->>B: Mean logits across windows
+    B->>B: Sigmoid -> bonafide probability
+    B->>B: Decision: > +0.15 Authentic, < -0.15 Manipulated, else Uncertain
+
+    B->>WS: Publish audio_result event
+    WS-->>B: Audio module streamed to frontend

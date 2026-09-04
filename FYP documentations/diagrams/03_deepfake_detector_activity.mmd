@@ -1,0 +1,28 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#e8eaf6', 'primaryTextColor': '#1a237e', 'primaryBorderColor': '#3f51b5', 'lineColor': '#3f51b5', 'secondaryColor': '#f3e5f5', 'tertiaryColor': '#e0f2f1' }}}%%
+flowchart TD
+    A[Raw Video] --> B[Adaptive Frame Sampling<br/>12-30 frames based on duration]
+    B --> C[BlazeFace Primary Detection<br/>conf >= 0.50]
+    C --> D{Faces Found?}
+    D -->|No| E[MTCNN Fallback Detection<br/>min_face=56]
+    E --> F{Faces Found?}
+    F -->|No| G[AI-Only Fallback<br/>Full-frame analysis]
+    F -->|Yes| H[Face Tracking<br/>Hungarian IOU Matching]
+    D -->|Yes| H
+    H --> I[Select Top 3 Tracks<br/>min 3 frames each]
+    I --> J[Quality Scoring<br/>confidence + area + position + sharpness]
+    J --> K[Face Crop with 30% Margin]
+    K --> L[Resize 224x224 + ImageNet Normalize]
+    L --> M[DINOv2 ViT-S/14 Forward Pass<br/>384-dim feature map]
+    M --> N[Frame Probability P-deepfake]
+    N --> O[Track Aggregation<br/>mean + temporal consistency]
+    O --> P[Video Aggregation<br/>weighted_evidence: 0.40 strongest + 0.35 topk + 0.25 frame]
+    P --> Q{Threshold Check}
+    Q -->|score >= 0.60| R[FAKE]
+    Q -->|score <= 0.30 AND fake_ratio < 0.35| S[REAL]
+    Q -->|otherwise| T[UNCERTAIN]
+
+    style A fill:#e3f2fd,stroke:#1565c0
+    style R fill:#ffcdd2,stroke:#c62828
+    style S fill:#c8e6c9,stroke:#2e7d32
+    style T fill:#fff9c4,stroke:#f9a825
+    style G fill:#e0f2f1,stroke:#00695c

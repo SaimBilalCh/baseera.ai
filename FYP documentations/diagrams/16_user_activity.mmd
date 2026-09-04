@@ -1,0 +1,27 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#e8eaf6', 'primaryTextColor': '#1a237e', 'primaryBorderColor': '#3f51b5', 'lineColor': '#3f51b5' }}}%%
+flowchart TD
+    A[Visit Home Page] --> B{Account?}
+    B -->|No| C[Login / Sign Up<br/>Firebase Auth]
+    B -->|Yes| D[Navigate to Analyze]
+    C --> D
+    D --> E[Select Analysis Type<br/>Overall / Visual / Audio / Fact Check]
+    E --> F{Input Mode?}
+    F -->|URL| G[Paste Video URL]
+    F -->|File| H[Upload Video File<br/>drag-and-drop]
+    G --> I[Click Analyze]
+    H --> I
+    I --> J[WebSocket Progress Stream<br/>Real-time updates]
+    J --> K{Analysis Complete?}
+    K -->|No| J
+    K -->|Yes| L[View Results Page<br/>Verdict + Modules + Evidence]
+    L --> M{Save Report?}
+    M -->|Yes| N[Save to Database]
+    M -->|No| O{Download PDF?}
+    N --> O
+    O -->|Yes| P[Generate PDF Report]
+    O -->|No| Q{Next Action?}
+    P --> Q
+    Q -->|Analyze Another| E
+    Q -->|View Dashboard| R[Dashboard<br/>Saved Reports + Analytics]
+    Q -->|Return Home| A
+    R --> S[View Saved Report<br/>Full Details + PDF]

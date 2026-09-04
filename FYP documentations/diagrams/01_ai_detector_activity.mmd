@@ -1,0 +1,20 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#e8eaf6', 'primaryTextColor': '#1a237e', 'primaryBorderColor': '#3f51b5', 'lineColor': '#3f51b5', 'secondaryColor': '#f3e5f5', 'tertiaryColor': '#e0f2f1' }}}%%
+flowchart TD
+    A[Video Input] --> B[Extract Full Frames]
+    B --> C{Content-Aware Sampling}
+    C --> D[Select Up to 15 Informative Frames]
+    D --> E[DINOv2 ViT-B/14 Backbone - Frozen]
+    E --> F[CLS Token Embedding - 768 dims]
+    F --> G[StandardScaler Normalization]
+    G --> H[Logistic Regression Classifier]
+    H --> I[P-real per Frame]
+    I --> J[Mean Aggregation Across Frames]
+    J --> K{Threshold Check}
+    K -->|avg >= 0.65 AND ai_ratio >= 0.5| L[AI-Generated - confidence = avg]
+    K -->|avg >= 0.65 alone| M[AI-Generated - confidence = avg * 0.85]
+    K -->|avg < 0.65| N[Human - confidence = 1 - avg]
+
+    style A fill:#e3f2fd,stroke:#1565c0
+    style L fill:#ffcdd2,stroke:#c62828
+    style M fill:#ffcdd2,stroke:#c62828
+    style N fill:#c8e6c9,stroke:#2e7d32
