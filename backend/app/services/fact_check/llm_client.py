@@ -74,7 +74,7 @@ async def generate_json(
                 messages=[{"role": "user", "content": prompt}],
                 temperature=temperature,
                 response_format={"type": "json_object"},
-                max_tokens=6500,
+                max_tokens=settings.GROQ_MAX_OUTPUT_TOKENS,
                 timeout=timeout_seconds,
             )
             content = (resp.choices[0].message.content or "").strip()

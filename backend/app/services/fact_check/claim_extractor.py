@@ -135,6 +135,9 @@ TRANSCRIPT:
 
 Return the response as valid JSON in this exact shape:
 {{"claims": [...], "notable_content": [...]}}
+
+OUTPUT LIMIT: Return AT MOST 4 claims and AT MOST 4 notable_content items,
+prioritised by importance. Never exceed these counts.
 """
 
 _NOTE_MARKER = "\n\n[... transcript excerpt continues; omitted further content ...] "

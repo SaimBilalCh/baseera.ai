@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     FACT_CHECK_MAX_CLAIMS: int = 8
     FACT_CHECK_TOP_RESULTS: int = 5
     FACT_CHECK_REQUEST_TIMEOUT: float = 120.0
+    # Output token cap per LLM call. Free-tier Groq models cap at ~1000 output
+    # tokens/minute; keep every request under it or Groq rejects with 429.
+    GROQ_MAX_OUTPUT_TOKENS: int = 900
     # Extraction sends only a rolling excerpt of the transcript to the LLM so
     # latency does not scale with full transcript length (input-token bound).
     FACT_CHECK_TRANSCRIPT_MAX_CHARS: int = 8000
