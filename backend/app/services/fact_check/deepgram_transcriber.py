@@ -127,7 +127,7 @@ async def transcribe(media_path: str, timeout: Optional[float] = None) -> dict:
                 resp = await client.post(url, params=params, headers=headers, content=data)
             if resp.status_code == 200:
                 return _parse_response(resp.json())
-            if resp.status_code in (429, 500, 502, 503, 504):
+            if resp.status_code in (408, 429, 500, 502, 503, 504):  # 408 = SLOW_UPLOAD, transient
                 if attempt == 2:
                     raise TranscriptionError(
                         f"Deepgram request failed after retries (HTTP {resp.status_code})",
