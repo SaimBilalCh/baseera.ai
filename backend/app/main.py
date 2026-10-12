@@ -8,9 +8,11 @@ import uuid
 from datetime import datetime
 import json
 import shutil
+import tempfile
 from typing import List, Optional, Dict, Any, Set
 import asyncio
 import math
+import weakref
 import cv2
 from dotenv import load_dotenv
 
@@ -34,6 +36,10 @@ from app.utils.profanity import check_profanity
 from app.core.cleanup_worker import start_cleanup_worker
 from app.services.live_events import publish as publish_event, subscribe, has_subscribers
 from app.services.fact_check.pipeline import run_fact_check
+from app.services.report_explainer import (
+    ExplanationGenerationError,
+    generate_report_explanation,
+)
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, desc, update, or_, text
 from fastapi import Depends
@@ -63,6 +69,7 @@ async def lifespan(app: FastAPI):
 _ADDITIVE_MIGRATIONS = {
     "saved_reports": [
         {"column": "audio_analysis", "ddl": "JSON"},
+        {"column": "ai_explanation", "ddl": "JSON"},
     ],
 }
 
@@ -721,6 +728,7 @@ class AnalysisReport(BaseModel):
     video_url: Optional[str] = None
     thumbnail_url: Optional[str] = None
     fact_check: Optional[Dict[str, Any]] = None
+    ai_explanation: Optional[Dict[str, Any]] = None
 
 
 class SaveReportRequest(BaseModel):
@@ -731,6 +739,120 @@ class SaveReportRequest(BaseModel):
 class CancelAnalyzeRequest(BaseModel):
     job_id: Optional[str] = None
     url: Optional[str] = None
+
+
+_REPORT_EXPLANATION_LOCKS: weakref.WeakValueDictionary[str, asyncio.Lock] = (
+    weakref.WeakValueDictionary()
+)
+
+
+def _report_explanation_lock(job_id: str) -> asyncio.Lock:
+    lock = _REPORT_EXPLANATION_LOCKS.get(job_id)
+    if lock is None:
+        lock = asyncio.Lock()
+        _REPORT_EXPLANATION_LOCKS[job_id] = lock
+    return lock
+
+
+def _find_report_path(job_id: str) -> Optional[str]:
+    if not os.path.isdir(settings.BASE_VIDEO_DIR):
+        return None
+    prefix = f"job_{job_id}_"
+    for entry in os.scandir(settings.BASE_VIDEO_DIR):
+        if entry.is_dir() and entry.name.startswith(prefix):
+            report_path = os.path.join(entry.path, "report.json")
+            if os.path.isfile(report_path):
+                return report_path
+    return None
+
+
+def _saved_report_explanation_source(report: SavedReport) -> dict[str, Any]:
+    explanations = report.module_explanations or {}
+    return {
+        "user_readable_verdict": report.user_readable_verdict,
+        "final_verdict": report.verdict,
+        "visual_analysis": {
+            "prediction": report.verdict,
+            "confidence_level": report.confidence_level,
+            "flags": report.fusion_flags or [],
+        },
+        "ai_generation": {
+            "prediction": explanations.get("ai_generation_prediction"),
+        },
+        "explanation": {"text": explanations.get("overall", "")},
+        "modules": {"audio_spectra": report.audio_analysis},
+        "fact_check": explanations.get("fact_check"),
+    }
+
+
+@app.post("/reports/{job_id}/explanation")
+async def get_or_generate_report_explanation(
+    job_id: str,
+    db: AsyncSession = Depends(get_db),
+):
+    async with _report_explanation_lock(job_id):
+        saved_result = await db.execute(
+            select(SavedReport).where(SavedReport.job_id == job_id)
+        )
+        saved_report = saved_result.scalar_one_or_none()
+        report_path = None
+
+        if saved_report:
+            report_data = _saved_report_explanation_source(saved_report)
+            cached_explanation = saved_report.ai_explanation
+        else:
+            report_path = _find_report_path(job_id)
+            if not report_path:
+                raise HTTPException(status_code=404, detail="Analysis report not found")
+            try:
+                with open(report_path, "r", encoding="utf-8") as report_file:
+                    report_data = json.load(report_file)
+            except (OSError, json.JSONDecodeError) as exc:
+                raise HTTPException(status_code=500, detail="Analysis report could not be read") from exc
+            cached_explanation = report_data.get("ai_explanation")
+
+        try:
+            explanation = await generate_report_explanation(
+                report_data,
+                cached=cached_explanation,
+            )
+        except ExplanationGenerationError as exc:
+            raise HTTPException(
+                status_code=503,
+                detail="AI explanation is temporarily unavailable; the detection report is unchanged.",
+            ) from exc
+
+        if saved_report:
+            if explanation != cached_explanation:
+                saved_report.ai_explanation = explanation
+                await db.commit()
+        elif report_path:
+            checks = report_data.get("status_checks")
+            status_changed = isinstance(checks, dict) and not checks.get("explanation_generated")
+            if explanation == cached_explanation and not status_changed:
+                return {"ai_explanation": explanation}
+            directory = os.path.dirname(report_path)
+            temporary_path = None
+            try:
+                with tempfile.NamedTemporaryFile(
+                    mode="w",
+                    encoding="utf-8",
+                    dir=directory,
+                    suffix=".tmp",
+                    delete=False,
+                ) as temporary_file:
+                    temporary_path = temporary_file.name
+                    report_data["ai_explanation"] = explanation
+                    if isinstance(checks, dict):
+                        checks["explanation_generated"] = True
+                    json.dump(report_data, temporary_file, ensure_ascii=False, indent=2)
+                os.replace(temporary_path, report_path)
+            except OSError as exc:
+                if temporary_path and os.path.exists(temporary_path):
+                    os.remove(temporary_path)
+                raise HTTPException(status_code=500, detail="AI explanation could not be saved") from exc
+
+        return {"ai_explanation": explanation}
 
 
 @app.on_event("startup")
@@ -1052,7 +1174,7 @@ async def analyze_video(request: AnalyzeRequest, db: AsyncSession = Depends(get_
         status_checks = StatusChecks(
             video_found=True,
             detection_complete=True,
-            explanation_generated=True,
+            explanation_generated=False,
         )
 
         # Convert artifact filesystem paths to web URLs in visual_analysis
@@ -1393,7 +1515,7 @@ async def analyze_uploaded_video(
         status_checks = StatusChecks(
             video_found=True,
             detection_complete=True,
-            explanation_generated=True,
+            explanation_generated=False,
         )
 
         for art in df_data.get("representative_artifacts", []):
@@ -1456,6 +1578,11 @@ async def analyze_uploaded_video(
 
 @app.post("/save-report")
 async def save_report(request: SaveReportRequest, db: AsyncSession = Depends(get_db)):
+    async with _report_explanation_lock(request.job_id):
+        return await _save_report_locked(request, db)
+
+
+async def _save_report_locked(request: SaveReportRequest, db: AsyncSession):
     try:
         target_dir = None
         for entry in os.scandir(settings.BASE_VIDEO_DIR):
@@ -1489,6 +1616,7 @@ async def save_report(request: SaveReportRequest, db: AsyncSession = Depends(get
         module_explanations = {
             "overall": report_data.get("explanation", {}).get("text", ""),
             "keyframes": report_data.get("explanation", {}).get("keyframes", []),
+            "ai_generation_prediction": ai.get("prediction"),
         }
 
         if report_data.get("fact_check") is not None:
@@ -1519,6 +1647,7 @@ async def save_report(request: SaveReportRequest, db: AsyncSession = Depends(get
             confidence_level=visual.get("confidence_level", "Medium"),
             thumbnail_url=report_data.get("thumbnail_url"),
             audio_analysis=audio_data,
+            ai_explanation=report_data.get("ai_explanation"),
         )
 
         db.add(saved_report)

@@ -1,7 +1,7 @@
 ﻿/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import React, { useEffect, useState, createElement } from "react";
+import React, { useEffect, useRef, useState, createElement } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   Download,
@@ -24,30 +24,31 @@ import { toast } from "sonner";
 import { useAuth } from "@/components/AuthProvider";
 import FactCheckSection from "@/components/results/FactCheckSection";
 import { fetchApi } from "@/lib/api";
+import {
+  AIReportExplanation,
+  type ReportExplanationContent,
+} from "@/components/results/AIReportExplanation";
 
 interface SavedReport {
   job_id: string;
   video_url: string;
-  overall_score: number;
   verdict: string;
-  confidence_level: string;
   thumbnail_url?: string;
   module_scores: Record<string, number>;
   module_explanations: Record<string, any>;
+  ai_explanation?: {
+    content?: ReportExplanationContent;
+    source_hash?: string;
+    version?: number;
+  } | null;
   fusion_flags: string[];
   audio_analysis?: {
     prediction: string;
-    confidence: number;
-    score: number;
     available: boolean;
     flags: string[];
     metadata: {
-      spoof_score?: number;
-      bonafide_score?: number;
       duration?: number;
       conflicting_windows?: boolean;
-      window_verdict_counts?: { authentic: number; manipulated: number };
-      agreement_ratio?: number;
     };
   };
   created_at: string;
@@ -59,6 +60,8 @@ export default function SavedReportPage() {
   const [report, setReport] = useState<SavedReport | null>(null);
   const [loading, setLoading] = useState(true);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
+  const [explanationStatus, setExplanationStatus] = useState<"loading" | "ready" | "failed">("loading");
+  const hasCachedExplanation = useRef(false);
   const { user } = useAuth();
 
   useEffect(() => {
@@ -67,7 +70,9 @@ export default function SavedReportPage() {
       try {
         const res = await fetchApi(`/saved/${jobId}?user_id=${user.uid}`);
         if (res.ok) {
-          setReport(await res.json());
+          const savedReport = await res.json();
+          hasCachedExplanation.current = Boolean(savedReport.ai_explanation?.content);
+          setReport(savedReport);
         } else {
           toast.error("Saved report not found");
           router.push("/dashboard");
@@ -81,6 +86,29 @@ export default function SavedReportPage() {
     }
     if (jobId) fetchReport();
   }, [jobId, router, user]);
+
+  useEffect(() => {
+    if (!report?.job_id) return;
+    let cancelled = false;
+    setExplanationStatus("loading");
+    fetchApi(`/reports/${encodeURIComponent(report.job_id)}/explanation`, { method: "POST" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`Explanation request failed (${response.status})`);
+        const result = await response.json();
+        if (cancelled || !result.ai_explanation) return;
+        hasCachedExplanation.current = true;
+        setReport((current) => current ? { ...current, ai_explanation: result.ai_explanation } : current);
+        setExplanationStatus("ready");
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        console.error("AI report explanation unavailable:", error);
+        setExplanationStatus(hasCachedExplanation.current ? "ready" : "failed");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [report?.job_id]);
 
   const handleDelete = async () => {
     if (!confirm("Are you sure you want to permanently delete this report?")) return;
@@ -115,29 +143,25 @@ export default function SavedReportPage() {
 
       const mappedReportForTemplate = {
         job_id: report.job_id,
-        overall_score: report.overall_score,
         final_verdict: report.verdict,
         visual_analysis: {
           prediction: report.verdict.includes("FAKE") ? "Fake" : report.verdict.includes("REAL") ? "Real" : "Uncertain",
-          confidence_level: report.confidence_level,
-          visual_deepfake_score: report.module_scores.deepfake,
-          temporal_inconsistency_score: report.module_scores.temporal,
           flags: report.fusion_flags,
         },
         ai_generation: {
-          prediction: report.module_scores.ai_gen > 0.5 ? "AI-Generated" : "Human",
-          ai_score: report.module_scores.ai_gen,
-          ai_threshold: 0.70,
+          prediction: report.module_explanations.ai_generation_prediction
+            ?? (report.module_scores.ai_gen > 0.5 ? "AI-Generated" : "Human"),
         },
         explanation: {
           text: report.module_explanations.overall,
           keyframes: report.module_explanations.keyframes,
         },
+        ai_explanation: report.ai_explanation,
         thumbnail_url: report.thumbnail_url,
         status_checks: {
           video_found: true,
           detection_complete: true,
-          explanation_generated: true,
+          explanation_generated: Boolean(report.ai_explanation?.content),
         },
       };
 
@@ -171,14 +195,14 @@ export default function SavedReportPage() {
 
   if (!report) return null;
 
-  const isDeepfake = report.overall_score > 50;
+  const isDeepfake = report.verdict === "FAKE" || report.verdict === "Fake";
   const dateStr = new Date(report.created_at).toLocaleString();
   const factCheck = report.module_explanations?.fact_check;
   const audio = report.audio_analysis;
-  const deepfakeScore = report.module_scores.deepfake ?? 0;
   const aiGenScore = report.module_scores.ai_gen ?? 0;
-  const temporalScore = report.module_scores.temporal ?? 0;
-  const aiGenerated = aiGenScore > 0.5;
+  const aiGenerated = report.module_explanations.ai_generation_prediction
+    ? report.module_explanations.ai_generation_prediction === "AI-Generated"
+    : aiGenScore > 0.5;
 
   const visualPrediction =
     report.verdict === "FAKE" ? "Fake" : report.verdict === "REAL" ? "Real" : "Uncertain";
@@ -201,7 +225,7 @@ export default function SavedReportPage() {
           <div className="flex gap-4">
             <button
               onClick={handleDownloadPDF}
-              disabled={isGeneratingPdf}
+              disabled={isGeneratingPdf || explanationStatus === "loading"}
               className="flex items-center gap-2 px-5 py-2.5 bg-white/60 backdrop-blur-md border border-primary/10 rounded-sm hover:bg-white transition-all text-sm font-bold shadow-sm disabled:opacity-50"
             >
               {isGeneratingPdf ? (
@@ -209,7 +233,11 @@ export default function SavedReportPage() {
               ) : (
                 <Download size={16} className="text-blue-600" />
               )}
-              {isGeneratingPdf ? "Generating..." : "Download Report"}
+              {isGeneratingPdf
+                ? "Generating..."
+                : explanationStatus === "loading"
+                  ? "Preparing Explanation..."
+                  : "Download Report"}
             </button>
             <button
               onClick={handleDelete}
@@ -256,9 +284,6 @@ export default function SavedReportPage() {
               <span className="text-[10px] font-black text-(--primary)/40 uppercase tracking-[0.2em] mb-2">
                 Overall Risk
               </span>
-              <div className="text-6xl font-black text-(--primary)">
-                {report.overall_score}<span className="text-2xl opacity-40">%</span>
-              </div>
               <div className={`mt-3 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider ${isDeepfake ? 'bg-red-500 text-white shadow-lg shadow-red-500/20' : 'bg-green-500 text-white shadow-lg shadow-green-500/20'}`}>
                 {report.verdict}
               </div>
@@ -275,15 +300,12 @@ export default function SavedReportPage() {
                 <Info size={20} className="text-blue-500" />
                 Executive Summary
               </h3>
-              <p className="text-(--primary)/80 leading-relaxed font-medium">
-                {report.module_explanations.overall}
-              </p>
+              <AIReportExplanation
+                content={report.ai_explanation?.content}
+                status={explanationStatus}
+              />
 
               <div className="mt-8 pt-8 border-t border-(--primary)/5 flex flex-wrap gap-4">
-                <div className="flex flex-col">
-                  <span className="text-[10px] font-black text-(--primary)/30 uppercase tracking-widest">Confidence</span>
-                  <span className="font-bold text-(--primary)/70">{report.confidence_level}</span>
-                </div>
                 <div className="flex flex-col">
                   <span className="text-[10px] font-black text-(--primary)/30 uppercase tracking-widest">Storage Status</span>
                   <span className="font-bold text-green-600">Archived (Media Deleted)</span>
@@ -394,20 +416,6 @@ export default function SavedReportPage() {
                     {aiGenerated ? "AI-Generated" : "Likely Authentic"}
                   </span>
                 </div>
-                <div className="flex justify-between items-center py-2 border-b border-(--primary)/5">
-                  <span className="text-xs font-semibold text-(--primary)/70">Deepfake Score:</span>
-                  <span className="text-sm font-bold text-(--primary)">{(deepfakeScore * 100).toFixed(1)}%</span>
-                </div>
-                <div className="flex justify-between items-center py-2 border-b border-(--primary)/5">
-                  <span className="text-xs font-semibold text-(--primary)/70">AI Generation Score:</span>
-                  <span className="text-sm font-bold text-(--primary)">{(aiGenScore * 100).toFixed(1)}%</span>
-                </div>
-                {temporalScore > 0 && (
-                  <div className="flex justify-between items-center py-2">
-                    <span className="text-xs font-semibold text-(--primary)/70">Temporal Inconsistency:</span>
-                    <span className="text-sm font-bold text-(--primary)">{(temporalScore * 100).toFixed(1)}%</span>
-                  </div>
-                )}
               </div>
             </div>
 
@@ -439,14 +447,6 @@ export default function SavedReportPage() {
                       {audio.metadata?.duration ?? "N/A"} sec
                     </span>
                   </div>
-                  {audio.metadata?.spoof_score != null && (
-                    <div className="flex justify-between items-center py-2 border-b border-(--primary)/5">
-                      <span className="text-xs font-semibold text-(--primary)/70">Spoof Score:</span>
-                      <span className="text-sm font-bold text-(--primary)">
-                        {(audio.metadata.spoof_score * 100).toFixed(1)}%
-                      </span>
-                    </div>
-                  )}
                   {audio.flags && audio.flags.length > 0 && (
                     <div className="pt-2">
                       <div className="flex flex-wrap gap-2">
@@ -515,14 +515,12 @@ export default function SavedReportPage() {
           </div>
         </div>
 
-        {/* Forensic Explanation */}
+        {/* Visual evidence */}
         <div className="w-full space-y-6 mb-10">
-          <h2 className="text-2xl font-bold text-(--primary)">Forensic Explanation</h2>
-          <div className="bg-white/30 backdrop-blur-md rounded-lg p-6 border border-white/60 shadow-sm">
-            <p className="text-(--primary)/80 leading-relaxed text-base font-medium">
-              {report.module_explanations.overall}
-            </p>
-
+          {report.module_explanations.keyframes?.length > 0 && (
+            <h2 className="text-2xl font-bold text-(--primary)">Visual Evidence</h2>
+          )}
+          <div>
             {report.module_explanations.keyframes?.length > 0 && (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-6">
                 {report.module_explanations.keyframes.map((kf: any, idx: number) => (

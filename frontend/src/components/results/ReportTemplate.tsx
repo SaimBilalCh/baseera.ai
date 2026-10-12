@@ -8,6 +8,7 @@ import {
   StyleSheet,
   Image,
 } from "@react-pdf/renderer";
+import type { ReportExplanationContent } from "./AIReportExplanation";
 
 interface Keyframe {
   frame_number?: number;
@@ -18,59 +19,36 @@ interface Keyframe {
 interface ReportTemplateProps {
   report: {
     job_id?: string;
-    overall_score: number;
     final_verdict?: string;
     user_readable_verdict?: string;
-    system_confidence?: number;
     requested_analyses?: string[];
     ai_generation?: {
       prediction?: string;
-      confidence?: number;
-      ai_score?: number;
-      ai_threshold?: number;
-      ai_frame_ratio?: number;
     };
     visual_analysis?: {
       prediction?: string;
-      confidence_level?: string;
-      visual_deepfake_score?: number;
-      fake_frame_ratio?: number;
       representative_frames_used?: number;
       total_frames_analyzed?: number;
-      candidate_face_frames?: number;
-      valid_face_frames?: number;
-      temporal_inconsistency_score?: number;
-      flags?: string[];
-      low_confidence_reason?: string;
-      input_quality?: any;
-      no_visual_evidence?: boolean;
     };
     modules?: {
       audio_spectra?: {
         prediction?: string;
-        confidence?: number;
-        score?: number;
         available?: boolean;
-        flags?: string[];
         metadata?: {
-          spoof_score?: number;
-          bonafide_score?: number;
           duration?: number;
           conflicting_windows?: boolean;
-          window_verdict_counts?: {
-            authentic?: number;
-            manipulated?: number;
-          };
-          agreement_ratio?: number;
         };
       };
-      deepfake?: any;
-      ai_generated?: any;
+      deepfake?: { available?: boolean };
+      ai_generated?: { available?: boolean };
     };
     explanation?: {
       text?: string;
       keyframes?: Keyframe[];
     };
+    ai_explanation?: {
+      content?: ReportExplanationContent;
+    } | null;
     thumbnail_url?: string;
     fact_check?: {
       available?: boolean;
@@ -84,7 +62,6 @@ interface ReportTemplateProps {
         search_query?: string;
         importance?: string;
         verdict?: string;
-        confidence?: number;
         explanation?: string;
         key_evidence?: Array<{
           source_title?: string;
@@ -111,7 +88,6 @@ interface ReportTemplateProps {
         text?: string;
         attribution?: string;
         status?: string;
-        confidence?: number;
         explanation?: string;
         key_evidence?: Array<{
           source_title?: string;
@@ -269,41 +245,6 @@ const styles = StyleSheet.create({
     marginBottom:10,
     fontFamily: "Helvetica-Bold",
   },
-  verdictSub: {
-    fontSize: 8,
-    color: C.muted,
-    marginTop: 4,
-  },
-  scoreWrap: {
-    alignItems: "center",
-  },
-  scoreRing: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  scoreInner: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: C.bg,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  scoreValue: {
-    fontSize: 13,
-    fontFamily: "Helvetica-Bold",
-  },
-  scoreCaption: {
-    fontSize: 6.5,
-    color: C.muted,
-    letterSpacing: 0.8,
-    textTransform: "uppercase",
-    marginTop: 3,
-  },
-
   // â”€â”€ Cards / grids â”€â”€
   card: {
     borderWidth: 1,
@@ -546,6 +487,7 @@ function ReportTemplate({ report }: ReportTemplateProps) {
   const ai = report.ai_generation ?? {};
   const modules = report.modules ?? {};
   const audioModule = modules.audio_spectra;
+  const aiExplanation = report.ai_explanation?.content;
 
   // Fact-check presence rules the same way the results page does
   const fc = report.fact_check ?? {};
@@ -580,70 +522,14 @@ function ReportTemplate({ report }: ReportTemplateProps) {
   const verdict = statusColor(report.user_readable_verdict || "Uncertain");
 
   const visualPrediction = visual.prediction ?? "Unknown";
-  const aiGenerated = Boolean(
-    ai.prediction === "AI-Generated" || (Number(ai.ai_score ?? 0) >= Number(ai.ai_threshold ?? 0.7))
-  );
+  const aiGenerated = ai.prediction === "AI-Generated";
 
   const audioPrediction = audioModule?.prediction;
   const audioManipulated = audioPrediction === "Likely Manipulated";
   const audioAuthentic = audioPrediction === "Likely Authentic";
   const audioConflicting = Boolean(audioModule?.metadata?.conflicting_windows);
-  const audioTie = audioConflicting && !audioManipulated && !audioAuthentic;
-  const audioCounts = audioModule?.metadata?.window_verdict_counts as
-    | { authentic?: number; manipulated?: number }
-    | undefined;
-  const audioNMan = Number(audioCounts?.manipulated ?? 0);
-  const audioNAuth = Number(audioCounts?.authentic ?? 0);
-
-  // Build a short, professional executive summary that matches the results page.
-  let summary = "";
-  if (hasAudio && hasVisual) {
-    if (audioManipulated && visualPrediction === "Fake") {
-      summary =
-        "Both the audio and visual analysis detected manipulation. The speech was flagged as AI-generated or altered, and the facial analysis found evidence the faces were created or modified artificially.";
-    } else if (audioManipulated) {
-      summary = audioConflicting
-        ? `Manipulated or AI-generated speech was detected in most audio segments (${audioNMan} of ${audioNAuth + audioNMan}), though ${audioNAuth} segment${audioNAuth === 1 ? "" : "s"} appeared natural. The compromised audio raises the overall risk, but its confidence was reduced due to the disagreement.`
-        : "Manipulated or AI-generated speech was detected in the audio track. The visual analysis did not clearly flag the faces, but the compromised audio raises the overall risk.";
-    } else if (visualPrediction === "Fake") {
-      summary =
-        "The facial analysis found evidence that the faces in this media were altered or created artificially. The audio track did not show signs of manipulation.";
-    } else if (visualPrediction === "Real" && audioAuthentic) {
-      summary =
-        "Both the audio and visual analysis came back consistent. The faces looked natural and the speech showed no signs of AI generation, so the media appears authentic.";
-    } else if (aiGenerated) {
-      summary =
-        "The AI scene detector strongly indicates that this media was generated by an AI model. The audio track did not show signs of AI manipulation, so the AI signal comes from the visual content.";
-    } else if (audioConflicting) {
-      summary =
-        audioTie
-          ? "The audio analysis returned conflicting signals across the clip's segments, so no confident audio verdict could be reached."
-          : `The audio analysis disagreed across segments (${audioNMan} manipulated, ${audioNAuth} authentic) and reported the majority as ${audioManipulated ? "manipulated" : "authentic"} with reduced confidence.`;
-    } else {
-      summary =
-        "The audio and visual analyses were not fully aligned, or neither reached a confident conclusion. A manual review is recommended.";
-    }
-  } else if (hasAudio) {
-    summary = audioManipulated
-      ? audioConflicting
-        ? `The audio analysis found manipulation in most segments (${audioNMan} of ${audioNAuth + audioNMan}) but some appeared natural, so the verdict is reported with reduced confidence.`
-        : "The audio analysis detected strong evidence that the speech in this media is AI-generated or manipulated."
-      : audioAuthentic
-        ? audioConflicting
-          ? `Most audio segments appeared authentic (${audioNAuth} of ${audioNAuth + audioNMan}) but one showed signs of manipulation, so the verdict is reported with reduced confidence.`
-          : "The audio analysis examined the speech and found no signs of AI generation or manipulation; it appears authentic."
-        : audioConflicting
-          ? "The audio analysis returned conflicting signals across the clip's segments, so no confident audio verdict could be reached and audio was not used in the final decision."
-          : "The audio analysis could not reach a confident conclusion, possibly due to a short clip or low confidence. A manual review is recommended.";
-  } else if (hasVisual) {
-    summary = ["Fake", "AI-Generated"].includes(visualPrediction) || aiGenerated
-      ? "The visual analysis found evidence suggesting this media was created or altered artificially."
-      : visualPrediction === "Real"
-        ? "The visual analysis examined the faces and found them natural and consistent; the media appears authentic."
-        : "The visual analysis was inconclusive. A manual review is recommended.";
-  } else {
-    summary = "No confident detection result was produced for the selected analysis.";
-  }
+  const summary = aiExplanation?.executive_summary
+    ?? "AI-generated explanation is unavailable. The categorical detection result above remains unchanged.";
 
   const analysedOn = new Date().toLocaleDateString("en-US", {
     year: "numeric",
@@ -702,21 +588,54 @@ function ReportTemplate({ report }: ReportTemplateProps) {
             <Text style={[styles.verdictText, { color: verdict.text }]}>
               {report.user_readable_verdict || "Uncertain"}
             </Text>
-            <Text style={styles.verdictSub}>{summary}</Text>
           </View>
         </View>
 
         {/* â”€â”€ Executive Summary â”€â”€ */}
         <Section title="Executive Summary">
           <View style={styles.explanationWrap}>
-            <Text style={styles.explanationText}>
-              {summary}{" "}
-              {aiGenerated
-                ? "Additionally, the AI scene detector strongly suggests this media was generated by an AI model."
-                : ""}
-            </Text>
+            <Text style={styles.explanationText}>{summary}</Text>
           </View>
         </Section>
+
+        {aiExplanation?.detailed_findings.length ? (
+          <Section title="Detailed Findings">
+            {aiExplanation.detailed_findings.map((finding, index) => (
+              <View key={`${finding.title}-${index}`} wrap style={styles.explanationWrap}>
+                <Text style={styles.cardTitle}>{finding.title}</Text>
+                <Text style={[styles.explanationText, { marginTop: 4 }]}>{finding.explanation}</Text>
+              </View>
+            ))}
+          </Section>
+        ) : null}
+
+        {aiExplanation?.visual_analysis ? (
+          <Section title="Visual Analysis">
+            <Text style={styles.explanationText}>{aiExplanation.visual_analysis}</Text>
+          </Section>
+        ) : null}
+
+        {aiExplanation?.audio_analysis ? (
+          <Section title="Audio Analysis">
+            <Text style={styles.explanationText}>{aiExplanation.audio_analysis}</Text>
+          </Section>
+        ) : null}
+
+        {aiExplanation?.fact_checking ? (
+          <Section title="Fact-Checking and Contextual Evidence">
+            <Text style={styles.explanationText}>{aiExplanation.fact_checking}</Text>
+          </Section>
+        ) : null}
+
+        {aiExplanation?.limitations.length ? (
+          <Section title="Limitations and Cautions">
+            {aiExplanation.limitations.map((limitation, index) => (
+              <View key={`${limitation}-${index}`} wrap style={{ marginBottom: 4 }}>
+                <Text style={styles.explanationText}>• {limitation}</Text>
+              </View>
+            ))}
+          </Section>
+        ) : null}
 
         {/* â”€â”€ Module Breakdown â”€â”€ */}
         <Section title="Detection Results">
@@ -742,12 +661,6 @@ function ReportTemplate({ report }: ReportTemplateProps) {
                 <View style={styles.row}>
                   <Text style={styles.rowLabel}>Frames Analysed</Text>
                   <Text style={styles.rowValue}>{visual.total_frames_analyzed ?? 0}</Text>
-                </View>
-                <View style={styles.row}>
-                  <Text style={styles.rowLabel}>Manipulated Frames</Text>
-                  <Text style={styles.rowValue}>
-                    {visual.fake_frame_ratio != null ? `${Math.round(Number(visual.fake_frame_ratio) * 100)}%` : "â€”"}
-                  </Text>
                 </View>
                 <View style={styles.pillsRow}>
                   {aiGenerated ? (
@@ -779,20 +692,10 @@ function ReportTemplate({ report }: ReportTemplateProps) {
                   <Text style={styles.rowLabel}>Duration</Text>
                   <Text style={styles.rowValue}>{audioModule?.metadata?.duration ?? "â€”"} sec</Text>
                 </View>
-                <View style={styles.row}>
-                  <Text style={styles.rowLabel}>Spoof Score</Text>
-                  <Text style={styles.rowValue}>
-                    {audioModule?.metadata?.spoof_score != null
-                      ? `${Math.round(Number(audioModule.metadata.spoof_score) * 100)}%`
-                      : "â€”"}
-                  </Text>
-                </View>
                 {audioConflicting && (
                   <View style={{ marginTop: 4 }}>
                     <Text style={[styles.rowValue, { color: C.amber, fontSize: 8 }]}>
-                      {audioTie
-                        ? "Conflicting signals across segments — no confident audio verdict; audio not used in the final decision."
-                        : `Segments disagreed (${audioNMan} manipulated, ${audioNAuth} authentic) — majority verdict shown with reduced confidence.`}
+                      Conflicting signals were reported across audio segments; interpret this audio result cautiously.
                     </Text>
                   </View>
                 )}
@@ -864,7 +767,7 @@ function ReportTemplate({ report }: ReportTemplateProps) {
                   </View>
                   <Text style={styles.fcClaimText}>“{claim.claim}”</Text>
                   {claim.language ? (
-                    <Text style={styles.fcMeta}>Language: {claim.language} · Confidence: {claim.confidence ?? 0}%</Text>
+                    <Text style={styles.fcMeta}>Language: {claim.language}</Text>
                   ) : null}
                   {claim.explanation ? (
                     <Text style={{ fontSize: 7.5, color: "#3a4260", lineHeight: 1.5, marginTop: 4 }}>
@@ -930,6 +833,12 @@ function ReportTemplate({ report }: ReportTemplateProps) {
           </Section>
         )}
 
+        {aiExplanation?.final_interpretation ? (
+          <Section title="Final Interpretation">
+            <Text style={styles.explanationText}>{aiExplanation.final_interpretation}</Text>
+          </Section>
+        ) : null}
+
         {/* â”€â”€ Media / Evidence â”€â”€ */}
         <Section title="Evidence">
           <View style={styles.twoCol}>
@@ -945,16 +854,8 @@ function ReportTemplate({ report }: ReportTemplateProps) {
             <View style={[styles.card, styles.flex1, { marginBottom: 0 }]}>
               <Text style={[styles.cardTitle, { marginBottom: 8 }]}>Analysis Snapshot</Text>
               <View style={styles.row}>
-                <Text style={styles.rowLabel}>Confidence Level</Text>
-                <Text style={styles.rowValue}>{visual.confidence_level ?? "â€”"}</Text>
-              </View>
-              <View style={styles.row}>
                 <Text style={styles.rowLabel}>Representative Frames</Text>
                 <Text style={styles.rowValue}>{visual.representative_frames_used ?? 0}</Text>
-              </View>
-              <View style={styles.row}>
-                <Text style={styles.rowLabel}>Temporal Inconsistency</Text>
-                <Text style={styles.rowValue}>{visual.temporal_inconsistency_score ?? 0}</Text>
               </View>
             </View>
           </View>

@@ -16,7 +16,7 @@ flowchart TD
     H --> M[Face Tracking<br/>Hungarian IOU Matching<br/>max 3 tracks, min 3 frames]
     M --> N[Track Ranking<br/>0.6 quality + 0.4 temporal]
     N --> O[Quality Scoring per Frame<br/>conf + area + position + sharpness]
-    O --> P[Face Crop with 30% Margin]
+    O --> P[Face Crop with 30 Margin]
     P --> Q[Resize 224x224]
     Q --> R[ImageNet Normalize<br/>mean 0.485,0.456,0.406<br/>std 0.229,0.224,0.225]
     R --> S[Model-Ready Face Crops]

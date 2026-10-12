@@ -1,6 +1,6 @@
 %%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#e8eaf6', 'primaryTextColor': '#1a237e', 'primaryBorderColor': '#3f51b5', 'lineColor': '#3f51b5' }}}%%
 flowchart TD
-    A[EfficientNet-B0 Baseline<br/>Test F1: 85.29%] --> B{Attempt 1: Hard Mining<br/>Retrain}
+    A[EfficientNet-B0 Baseline<br/>Test F1: 85.29] --> B{Attempt 1: Hard Mining<br/>Retrain}
     B -->|FP 5 -> 10| C[REVERTED]
     C --> D{Attempt 2: Gentle<br/>Fine-Tune A/B}
     D -->|Test regression| E[REVERTED]
@@ -15,12 +15,12 @@ flowchart TD
     M --> N{Attempt 10: Dataset<br/>Expansion}
     N -->|Specificity collapse| O[REVERTED]
     O --> P{Attempt 11: V2<br/>Preprocessing Retrain}
-    P -->|Specificity 67.92%| Q[DISCARDED]
-    Q --> R{B0 Baseline Superseded<br/>Val F1 74.84%}
-    R -->|DINOv2 ViT-S/14 Retrain<br/>Val F1 86.08%| S2[DINOv2 ViT-S/14<br/>DEPLOYED<br/>Test F1 83.75%]
+    P -->|Specificity 67.92| Q[DISCARDED]
+    Q --> R{B0 Baseline Superseded<br/>Val F1 74.84}
+    R -->|DINOv2 ViT-S/14 Retrain<br/>Val F1 86.08| S2[DINOv2 ViT-S/14<br/>DEPLOYED<br/>Test F1 83.75]
 
-    T[Swin Transformer<br/>AI Image Baseline<br/>F1: 81.25%] --> U{DINOv2 + LogReg<br/>Candidate}
-    U -->|F1: 93.94% val<br/>92.54% test| V[ADOPTED]
+    T[Swin Transformer<br/>AI Image Baseline<br/>F1: 81.25] --> U{DINOv2 + LogReg<br/>Candidate}
+    U -->|F1: 93.94 val<br/>92.54 test| V[ADOPTED]
 
     style A fill:#e3f2fd,stroke:#1565c0
     style S2 fill:#c8e6c9,stroke:#2e7d32

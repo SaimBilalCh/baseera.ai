@@ -39,6 +39,7 @@ class SavedReport(Base):
     confidence_level = Column(String, nullable=True)
     thumbnail_url = Column(Text, nullable=True)
     audio_analysis = Column(JSON, nullable=True)
+    ai_explanation = Column(JSON, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
 

@@ -1,13 +1,15 @@
 fastapi
-uvicorn
+uvicorn[standard]
 pydantic-settings
 yt-dlp>=2024.5.27
 torch
 torchvision
 transformers
 opencv-python
+Pillow
 numpy
 scipy
+scikit-learn
 python-multipart
 python-dotenv
 facenet-pytorch
@@ -18,3 +20,8 @@ asyncpg
 greenlet
 mediapipe
 openai
+httpx
+onnxruntime
+pydantic
+soundfile
+starlette

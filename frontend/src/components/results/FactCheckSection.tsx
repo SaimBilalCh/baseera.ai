@@ -117,22 +117,6 @@ function qualityColor(quality: string) {
   return "bg-amber-500/15 text-amber-700 border-amber-500/30";
 }
 
-function ConfidenceBar({ confidence }: { confidence: number }) {
-  const c = Math.max(0, Math.min(100, Number(confidence) || 0));
-  const color = c >= 70 ? "bg-green-500" : c >= 40 ? "bg-amber-500" : "bg-gray-400";
-  return (
-    <div className="flex items-center gap-3">
-      <div className="flex-1 h-2 rounded-full bg-white/50 overflow-hidden shadow-inner border border-white/30">
-        <div
-          className={`h-full ${color} transition-all duration-500`}
-          style={{ width: `${c}%` }}
-        />
-      </div>
-      <span className="text-xs font-black tabular-nums text-(--primary)/70">{c}%</span>
-    </div>
-  );
-}
-
 function EvidenceList({ evidence }: { evidence: any[] }) {
   if (!evidence || evidence.length === 0) return null;
   return (
@@ -199,9 +183,6 @@ function ClaimCard({ claim }: { claim: any }) {
             </span>
           ) : null}
         </div>
-        <div className="w-40">
-          <ConfidenceBar confidence={claim.confidence} />
-        </div>
       </div>
 
       <p className="font-bold text-(--primary) leading-relaxed">“{claim.claim}”</p>
@@ -264,9 +245,6 @@ function NotableContentCard({ item }: { item: any }) {
               {item.language}
             </span>
           ) : null}
-        </div>
-        <div className="w-40">
-          <ConfidenceBar confidence={item.confidence} />
         </div>
       </div>
 

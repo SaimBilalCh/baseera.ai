@@ -12,7 +12,7 @@ flowchart TB
         direction TB
         FF[Full Frames<br/>224x224] --> DN[DINOv2 ViT-B/14<br/>Frozen Backbone]
         DN --> CLS[CLS Token<br/>768-dim]
-        CLS --> LR[Logistic Regression<br/>P(real)]
+        CLS --> LR[Logistic Regression<br/>P real]
         LR --> AIA[AI Score<br/>Mean aggregation]
     end
 
@@ -26,7 +26,7 @@ flowchart TB
 
     VA --> Fusion[Cross-Model Fusion]
     AIA --> CV[Cross-Validation Guard<br/>ai_score > 0.75 filters FP]
-    AS --> Blend[Audio-Visual Blend<br/>80% visual + 20% audio]
+    AS --> Blend[Audio-Visual Blend<br/>80percent visual + 20percent audio]
     CV --> Blend
     Blend --> Overall[Overall Threat Level<br/>High >= 0.7, Medium >= 0.4, Low < 0.4]
 

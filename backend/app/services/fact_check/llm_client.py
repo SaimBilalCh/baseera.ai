@@ -46,6 +46,7 @@ async def generate_json(
     prompt: str,
     response_schema: Dict[str, Any],
     *,
+    system_prompt: Optional[str] = None,
     model: Optional[str] = None,
     temperature: float = 0.0,
     timeout_seconds: Optional[float] = None,
@@ -65,13 +66,17 @@ async def generate_json(
     """
     client = await get_client()
     model_name = model or settings.GROQ_MODEL.strip()
+    messages = []
+    if system_prompt:
+        messages.append({"role": "system", "content": system_prompt})
+    messages.append({"role": "user", "content": prompt})
 
     last_error: Optional[Exception] = None
     for attempt in range(3):
         try:
             resp = await client.chat.completions.create(
                 model=model_name,
-                messages=[{"role": "user", "content": prompt}],
+                messages=messages,
                 temperature=temperature,
                 response_format={"type": "json_object"},
                 max_tokens=settings.GROQ_MAX_OUTPUT_TOKENS,

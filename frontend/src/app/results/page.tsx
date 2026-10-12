@@ -2,7 +2,7 @@
 "use client";
 
 import { useSearchParams, useRouter } from "next/navigation";
-import { useEffect, useState, Suspense, createElement } from "react";
+import { useEffect, useRef, useState, Suspense, createElement } from "react";
 import {
   Save,
   Download,
@@ -25,6 +25,10 @@ import Image from "next/image";
 import { toast } from "sonner";
 import { fetchApi } from "@/lib/api";
 import { useAuth } from "@/components/AuthProvider";
+import {
+  AIReportExplanation,
+  type ReportExplanationContent,
+} from "@/components/results/AIReportExplanation";
 
 function ResultsContent() {
 
@@ -36,17 +40,58 @@ function ResultsContent() {
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [showExitModal, setShowExitModal] = useState(false);
   const [pendingNavigation, setPendingNavigation] = useState<string | null>(null);
+  const [explanationStatus, setExplanationStatus] = useState<"loading" | "ready" | "failed">("loading");
+  const hasCachedExplanation = useRef(false);
 
   useEffect(() => {
     const stored = localStorage.getItem("latest_report");
     if (stored) {
       try {
-        setReport(JSON.parse(stored));
+        const parsedReport = JSON.parse(stored);
+        hasCachedExplanation.current = Boolean(parsedReport.ai_explanation?.content);
+        setReport(parsedReport);
       } catch (e) {
         console.error("Failed to parse stored report", e);
       }
     }
   }, [searchParams]);
+
+  useEffect(() => {
+    const jobId = report?.job_id;
+    if (!jobId) return;
+
+    let cancelled = false;
+    setExplanationStatus("loading");
+    fetchApi(`/reports/${encodeURIComponent(jobId)}/explanation`, { method: "POST" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`Explanation request failed (${response.status})`);
+        const result = await response.json();
+        if (cancelled || !result.ai_explanation) return;
+        hasCachedExplanation.current = true;
+        setReport((current: any) => {
+          const updated = {
+            ...current,
+            ai_explanation: result.ai_explanation,
+            status_checks: {
+              ...current.status_checks,
+              explanation_generated: true,
+            },
+          };
+          localStorage.setItem("latest_report", JSON.stringify(updated));
+          return updated;
+        });
+        setExplanationStatus("ready");
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        console.error("AI report explanation unavailable:", error);
+        setExplanationStatus(hasCachedExplanation.current ? "ready" : "failed");
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [report?.job_id]);
 
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -240,44 +285,6 @@ function ResultsContent() {
   // The backend's user_readable_verdict is ignored here because it is
   // visual-centric and would override the audio/overall tab outcome.
 
-  // Build a tab-aware explanation using the module results.
-  let verdictExplanation = "";
-  if (isOverall) {
-    if (audioVerdictIsManipulated && visualPrediction === "Fake") {
-      verdictExplanation = `Both the audio and visual analysis detected signs of manipulation. The audio analysis flagged the speech as deepfake, and the facial analysis found evidence the faces were altered or created artificially.`;
-    } else if (audioVerdictIsManipulated) {
-      verdictExplanation = `The audio analysis detected signs of AI-generated or manipulated speech in this media. The visual analysis did not find clear evidence of facial manipulation, but the manipulated audio raises the overall risk.`;
-    } else if (visualPrediction === "Fake") {
-      verdictExplanation = `The facial analysis found evidence that the faces in this media were altered or created artificially. The audio analysis did not flag the speech as manipulated.`;
-    } else if (visualPrediction === "Real" && audioVerdictIsAuthentic) {
-      verdictExplanation = `Both the audio and visual analysis came back consistent. The faces looked natural and the speech showed no signs of AI generation, so this media appears authentic.`;
-    } else if (visualPrediction === "Real" || audioVerdictIsAuthentic) {
-      verdictExplanation = `One analysis came back consistent while the other was not conclusive. The audio and visual results are not fully aligned, so we recommend a manual review.`;
-    } else {
-      verdictExplanation = `Neither the audio nor the visual analysis could reach a confident conclusion. Some parts looked suspicious while others seemed fine, so we recommend a manual review.`;
-    }
-  } else if (isVisualSelected) {
-    if (visualPrediction === "Fake") {
-      verdictExplanation = `The facial analysis examined the frames in this video and found several red flags suggesting the faces were altered or created artificially.`;
-    } else if (visualPrediction === "Real") {
-      verdictExplanation = `The facial analysis examined the frames in this video and the faces looked natural and consistent, so the video appears authentic.`;
-    } else if (visualPrediction === "AI-Generated") {
-      verdictExplanation = `The visual analysis strongly suspects this video was generated using an AI model rather than captured with a real camera.`;
-    } else if (inputQuality.is_inconclusive) {
-      verdictExplanation = `The media is too blurry or low-quality for us to get a clear look at the faces. We can't give you a confident answer with this footage.`;
-    } else {
-      verdictExplanation = `The visual analysis was inconclusive. Some frames looked suspicious while others looked natural, so we recommend a manual review.`;
-    }
-  } else if (isAudioSelected) {
-    if (audioVerdictIsManipulated) {
-      verdictExplanation = `The audio analysis detected strong evidence that the speech in this media is AI-generated or manipulated.`;
-    } else if (audioVerdictIsAuthentic) {
-      verdictExplanation = `The audio analysis examined the speech in this media and found no signs of AI generation or manipulation, so it appears authentic.`;
-    } else {
-      verdictExplanation = `The audio analysis could not reach a confident conclusion. The clip may be too short or the confidence was too low, so we recommend a manual review.`;
-    }
-  }
-
   return (
     <div className="min-h-screen font-sans flex flex-col bg-background relative">
       <Navbar />
@@ -348,7 +355,7 @@ function ResultsContent() {
             </button>
             <button
               onClick={handleDownloadPDF}
-              disabled={isGeneratingPdf}
+              disabled={isGeneratingPdf || explanationStatus === "loading"}
               className="flex items-center gap-2 px-6 py-3 bg-white/80 backdrop-blur-md rounded-xl border border-white shadow-md hover:bg-white transition-all font-bold text-(--primary) text-sm cursor-pointer active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {isGeneratingPdf ? (
@@ -356,7 +363,11 @@ function ResultsContent() {
               ) : (
                 <Download size={18} className="text-blue-600" />
               )}
-              {isGeneratingPdf ? "Generating PDF..." : "Download Report"}
+              {isGeneratingPdf
+                ? "Generating PDF..."
+                : explanationStatus === "loading"
+                  ? "Preparing Explanation..."
+                  : "Download Report"}
             </button>
           </div>
         </div>
@@ -404,11 +415,9 @@ function ResultsContent() {
               
               <div className="w-full h-px bg-linear-to-r from-transparent via-(--primary)/15 to-transparent my-2" />
               
-              <div className="space-y-2">
-                <p className="text-sm font-medium text-(--primary)/85 leading-relaxed">
-                  {verdictExplanation}
-                </p>
-              </div>
+              <p className="text-sm font-medium text-(--primary)/85 leading-relaxed">
+                A full evidence-based explanation of this outcome is provided below.
+              </p>
             </div>
           </div>
         </div>
@@ -489,14 +498,6 @@ function ResultsContent() {
                       {audioModule.metadata?.duration ?? "N/A"} sec
                     </span>
                   </div>
-                  {audioModule.metadata?.spoof_score != null && (
-                    <div className="flex justify-between items-center py-2 border-b border-(--primary)/5">
-                      <span className="text-xs font-semibold text-(--primary)/70">Spoof Score:</span>
-                      <span className="text-sm font-bold text-(--primary)">
-                        {(audioModule.metadata.spoof_score * 100).toFixed(1)}%
-                      </span>
-                    </div>
-                  )}
                 </div>
               ) : (
                 <div className="p-4 bg-white/40 rounded-xl text-center border border-white/60">
@@ -555,40 +556,34 @@ function ResultsContent() {
         {/* Forensic Explanation (inline below module predictions) */}
         <div className="w-full space-y-6">
           <h2 className="text-2xl font-bold text-(--primary)">Forensic Explanation</h2>
-          <div className="bg-white/30 backdrop-blur-md rounded-lg p-6 border border-white/60 shadow-sm">
-            <div className="bg-secondary/30 p-6 rounded-[20px] space-y-4">
-              <div className="space-y-4">
-                {/* Tab-aware explanation derived from selected detection modules */}
-                <p className="text-(--primary)/80 leading-relaxed text-base font-medium">
-                  {verdictExplanation}
-                </p>
-              </div>
-            </div>
+          <AIReportExplanation
+            content={report.ai_explanation?.content as ReportExplanationContent | undefined}
+            status={explanationStatus}
+          />
 
-            {report?.explanation?.keyframes?.length > 0 && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-6">
-                {report.explanation.keyframes.map((kf: any, idx: number) => (
-                  <div key={idx} className="space-y-4 group">
-                    <div className="aspect-video relative rounded-2xl overflow-hidden shadow-md group-hover:scale-[1.02] transition-transform">
-                      <img
-                        src={`http://127.0.0.1:8000${kf.image_url}`}
-                        alt={`Frame ${kf.frame_number}`}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <div className="text-center">
-                      <p className="font-bold text-sm text-(--primary)">
-                        Frame {kf.frame_number}
-                      </p>
-                      <p className="text-xs text-(--primary)/60 font-medium">
-                        ({kf.description})
-                      </p>
-                    </div>
+          {report?.explanation?.keyframes?.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {report.explanation.keyframes.map((kf: any, idx: number) => (
+                <div key={idx} className="space-y-4 group">
+                  <div className="aspect-video relative rounded-2xl overflow-hidden shadow-md group-hover:scale-[1.02] transition-transform">
+                    <img
+                      src={`http://127.0.0.1:8000${kf.image_url}`}
+                      alt={`Frame ${kf.frame_number}`}
+                      className="w-full h-full object-cover"
+                    />
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
+                  <div className="text-center">
+                    <p className="font-bold text-sm text-(--primary)">
+                      Frame {kf.frame_number}
+                    </p>
+                    <p className="text-xs text-(--primary)/60 font-medium">
+                      ({kf.description})
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Fact Verification Details */}
@@ -644,4 +639,3 @@ export default function ResultsPage() {
     </Suspense>
   );
 }
-
