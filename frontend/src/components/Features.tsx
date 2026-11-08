@@ -72,7 +72,6 @@ export function Features() {
       description:
         "Detects subtle facial manipulations, synthetic texture artifacts, and frame inconsistencies using DINOv2 AI.",
       tag: "Vision AI",
-      featured: true,
     },
     {
       icon: Bot,
@@ -89,11 +88,11 @@ export function Features() {
       tag: "Web Verification",
     },
     {
-      icon: Waves,
-      title: "Lip-Sync Synchronization",
+      icon: ShieldCheck,
+      title: "Fact Check & Claim Verification",
       description:
-        "Verifies frame-level sync between facial lip geometry and speech audio tracks to reveal dubbing edits.",
-      tag: "Temporal Sync",
+        "Cross-references transcribed speech against trusted web data sources to verify claims and ensure factual accuracy.",
+      tag: "Web Verification",
     },
   ];
 
@@ -137,7 +136,7 @@ export function Features() {
         </div>
 
         {/* Bento Grid Features */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {detectFeatures.map((feature, index) => (
             <FeatureCard key={index} {...feature} />
           ))}

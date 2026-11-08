@@ -70,43 +70,43 @@ export default function HowItWorks() {
       icon: Layers,
       title: "Multimodal Detection",
       description:
-        "Analyze visual, audio, lip-sync, and metadata features simultaneously to accurately detect manipulated videos.",
+        "Combines visual and audio analysis pipelines to detect deepfakes with higher accuracy and robustness.",
     },
     {
       icon: Cpu,
       title: "Robust Preprocessing",
       description:
-        "Multi-stage face detection with automated retry logic and interpolation to handle low-quality, short-duration, and compressed social media inputs reliably.",
+        "Applies advanced preprocessing techniques to handle compression, noise, and low-quality videos for reliable detection.",
     },
     {
       icon: Layers,
       title: "Hybrid Strategy",
       description:
-        "Adaptive blending of face-centric and full-frame analysis (70/30 weight) to maintain reliability across all video qualities.",
+        "Integrates multiple detection methods, including visual, audio, and synchronization checks, to improve overall performance.",
     },
     {
       icon: MessageSquare,
       title: "Explainable AI",
       description:
-        "Incorporate techniques like Grad-CAM and LLM-generated explanations to clearly communicate why a video is flagged as fake.",
+        "Provides visual heatmaps and confidence scores to explain why a video is flagged, enhancing trust and interpretability.",
     },
     {
       icon: Layout,
       title: "User-Friendly Interface",
       description:
-        "Provide a seamless web interface for users to easily input video links and receive comprehensive safety reports.",
+        "Offers a web-based platform for easy upload, analysis, and report generation, making deepfake detection accessible to non-experts.",
     },
     {
       icon: Shield,
       title: "Ethical & Secure",
       description:
-        "Implement strict ethical guidelines and security measures to protect user privacy and prevent system misuse.",
+        "Ensures user data privacy and adheres to ethical guidelines in AI deployment, fostering responsible use of deepfake detection technology.",
     },
     {
       icon: BarChart,
       title: "Rigorous Evaluation",
       description:
-        "Evaluate performance using standard metrics (Accuracy, AUC, F1-Score) under realistic social media conditions.",
+        "Conducts extensive testing on diverse datasets and real-world scenarios to validate the system's effectiveness and reliability.",
     },
   ];
 
