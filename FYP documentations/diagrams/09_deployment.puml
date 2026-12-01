@@ -1,0 +1,43 @@
+@startuml
+title Baseera AI - UML Deployment Diagram
+skinparam nodeStyle uml2
+skinparam shadowing false
+
+node "User Device" as Device {
+  node "Web Browser" as Browser {
+    artifact "Next.js application" as Frontend
+  }
+}
+
+node "Verified Development Host" as Host {
+  node "Frontend Host\nlocalhost:3000" as FrontendHost
+  node "Application Server\nlocalhost:8000" as Server {
+    node "Python / FastAPI / Uvicorn" as Runtime {
+      artifact "app/main.py" as API
+      artifact "PyTorch weights" as Models
+      artifact "ONNX audio model" as AudioModel
+    }
+  }
+  node "Database Server\nlocalhost:5432" as DBServer {
+    database "PostgreSQL" as PostgreSQL
+  }
+  artifact "data/uploads" as Uploads
+}
+
+cloud "Google OAuth" as Google
+cloud "Deepgram API" as Deepgram
+cloud "Groq API" as Groq
+cloud "SerpApi" as Serp
+
+Browser -- FrontendHost : HTTP
+Browser -- Server : HTTP / WebSocket
+FrontendHost -- Server : HTTP/JSON
+Runtime -- Models
+Runtime -- AudioModel
+Runtime -- Uploads
+Server -- PostgreSQL : asyncpg/TCP
+Runtime -- Google : HTTPS
+Runtime -- Deepgram : HTTPS
+Runtime -- Groq : HTTPS
+Runtime -- Serp : HTTPS
+@enduml

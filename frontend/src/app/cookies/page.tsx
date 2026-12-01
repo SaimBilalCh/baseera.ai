@@ -47,12 +47,12 @@ export default function CookiePolicyPage() {
           <section className="space-y-4">
             <h2 className="text-xl font-black text-(--primary)">2. How We Use Cookies</h2>
             <p className="text-sm">
-              Baseera AI uses a minimal set of cookies, primarily managed through Firebase Authentication. We do not use advertising or tracking cookies.
+              Baseera AI uses a minimal set of authentication cookies managed by the FastAPI backend. We do not use advertising or tracking cookies.
             </p>
             <div className="space-y-3 text-sm">
               <div className="bg-white/40 backdrop-blur-md rounded-lg p-5 border border-white/60">
                 <h3 className="font-bold text-(--primary) mb-1">Authentication Cookies</h3>
-                <p>Firebase Authentication sets session cookies to keep you signed in across page loads. These cookies are essential for the Service to function and are strictly necessary.</p>
+                <p>The backend sets a signed session cookie to keep you signed in across page loads. It is essential for the Service to function and is strictly necessary.</p>
               </div>
               <div className="bg-white/40 backdrop-blur-md rounded-lg p-5 border border-white/60">
                 <h3 className="font-bold text-(--primary) mb-1">Local Storage</h3>
@@ -64,7 +64,7 @@ export default function CookiePolicyPage() {
           <section className="space-y-4">
             <h2 className="text-xl font-black text-(--primary)">3. Third-Party Cookies</h2>
             <p className="text-sm">
-              Firebase Authentication may set cookies governed by Google&apos;s privacy policy. These are limited to authentication session management. No other third-party cookies are used by the Service.
+              Google OAuth may set cookies as part of the external sign-in flow. Baseera AI does not add third-party analytics or advertising cookies.
             </p>
           </section>
 

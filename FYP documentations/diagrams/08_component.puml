@@ -1,0 +1,61 @@
+@startuml
+title Baseera AI - UML Component Diagram
+top to bottom direction
+skinparam shadowing false
+skinparam linetype ortho
+skinparam componentStyle rectangle
+skinparam defaultFontSize 11
+skinparam nodesep 18
+skinparam ranksep 24
+skinparam component {
+  BackgroundColor<<client>> #e3f2fd
+  BackgroundColor<<api>> #f3e5f5
+  BackgroundColor<<service>> #fff3e0
+  BackgroundColor<<model>> #e0f2f1
+  BackgroundColor<<data>> #f5f5f5
+}
+
+actor "User\n(Web Browser)" as User
+component "Frontend\nNext.js 16 / React / TypeScript" as Frontend <<client>>
+component "API Gateway\nFastAPI" as API <<api>>
+
+component "Authentication Service\nEmail/password / Google OAuth" as Auth <<service>>
+component "Media Ingestion\nURL / Upload / Preprocessing" as Ingestion <<service>>
+component "Analysis Orchestrator\nScheduling / Fusion / Reporting" as Analysis <<service>>
+component "Fact-check Pipeline\nTranscription / Search / Verification" as FactCheck <<service>>
+component "Progress Updates\nWebSocket" as ProgressWS <<service>>
+
+component "Visual Detectors\nDeepfake DINOv2 / AI DINOv2" as Visual <<model>>
+component "Audio Detector\nSpectra-AASIST3" as Audio <<model>>
+cloud "Google OAuth" as Google <<model>>
+cloud "Deepgram / Groq / SerpApi" as FactProviders <<model>>
+
+database "PostgreSQL" as DB <<data>>
+folder "Local Upload Storage" as Uploads <<data>>
+
+User --> Frontend
+Frontend --> API : HTTP / JSON
+Frontend --> ProgressWS : WebSocket
+API --> Auth
+API --> Analysis
+API --> ProgressWS : publishes events
+Analysis --> Ingestion
+Analysis --> FactCheck
+Analysis --> Visual
+Analysis --> Audio : background task
+FactCheck --> FactProviders
+Auth --> Google
+Auth --> DB
+Analysis --> DB
+Ingestion --> Uploads
+
+Auth -[hidden]down- Ingestion
+Ingestion -[hidden]down- Analysis
+Analysis -[hidden]down- FactCheck
+FactCheck -[hidden]down- ProgressWS
+Visual -[hidden]down- Audio
+Audio -[hidden]down- FactProviders
+FactProviders -[hidden]down- Google
+Google -[hidden]down- DB
+DB -[hidden]down- Uploads
+@enduml

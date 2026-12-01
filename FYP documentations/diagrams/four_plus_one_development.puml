@@ -1,0 +1,32 @@
+@startuml
+title Baseera AI - 4+1 Development View
+skinparam componentStyle rectangle
+skinparam shadowing false
+
+package "frontend/src" {
+  component "app pages" as Pages
+  component "components" as Components
+  component "lib/api.ts" as APIClient
+  component "AuthProvider" as AuthProvider
+}
+
+package "backend/app" {
+  component "main.py API" as Main
+  component "core" as Core
+  component "detection_pipeline" as Detection
+  component "services" as Services
+  component "utils" as Utils
+}
+
+database "PostgreSQL" as DB
+
+Pages --> Components
+Components --> AuthProvider
+Pages --> APIClient
+APIClient --> Main
+Main --> Core
+Main --> Detection
+Main --> Services
+Main --> Utils
+Core --> DB
+@enduml

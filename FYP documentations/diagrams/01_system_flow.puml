@@ -1,0 +1,49 @@
+@startuml
+title Baseera AI - System Flow
+skinparam shadowing false
+skinparam dpi 100
+skinparam nodesep 0.2
+skinparam ranksep 0.2
+skinparam activity {
+  FontSize 9
+  Padding 1
+  Margin 1
+}
+
+start
+:Open analysis page;\nsign in if prompted;\nsubmit URL or file;
+if (URL input?) then (URL)
+  :Fetch via yt-dlp;\nextract metadata;
+else (Upload)
+  :Store uploaded video;
+endif
+
+if (Media readable?) then (yes)
+  :Preprocess video;\nextract frames and audio;
+else (no)
+  :Return fetch / media error;
+  stop
+endif
+
+fork
+  :Deepfake visual detection;
+fork again
+  :AI-generated visual detection;
+fork again
+  :Run audio model in background;\npublish result via WebSocket;
+  detach
+end fork
+
+if (Fact-check requested?) then (yes)
+  :Transcribe speech;\nsearch and verify claims;
+endif
+
+:Fuse results;\ngenerate explanations;\npresent report + progress;
+if (Save report?) then (yes)
+  :Persist report in PostgreSQL;
+endif
+if (PDF requested?) then (yes)
+  :Generate downloadable PDF\nin frontend;
+endif
+stop
+@enduml

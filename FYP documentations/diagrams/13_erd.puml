@@ -1,0 +1,73 @@
+@startuml
+title Baseera AI - Database Entity Relationship Diagram
+top to bottom direction
+skinparam shadowing false
+skinparam linetype ortho
+skinparam defaultFontSize 10
+skinparam nodesep 22
+skinparam ranksep 28
+skinparam entity {
+  BackgroundColor #f4f6fb
+  BorderColor #37474f
+  FontSize 10
+}
+
+entity "users" as users {
+  id : INTEGER <<PK>>
+  --
+  uid : VARCHAR <<UK, NOT NULL>>
+  email : VARCHAR <<UK, NOT NULL>>
+  password_hash : TEXT <<NULL>>
+  name : VARCHAR <<NULL>>
+  picture : TEXT <<NULL>>
+  provider : VARCHAR <<DEFAULT password>>
+  google_id : VARCHAR <<UK, NULL>>
+  created_at : TIMESTAMP
+}
+
+entity "jobs" as jobs {
+  job_id : VARCHAR <<PK>>
+  --
+  user_id : VARCHAR <<NULL, INDEX>>
+  status : VARCHAR <<DEFAULT processing>>
+  created_at : TIMESTAMP
+}
+
+entity "saved_reports" as saved_reports {
+  id : INTEGER <<PK>>
+  --
+  user_id : VARCHAR <<NULL, INDEX>>
+  job_id : VARCHAR <<UK, INDEX>>
+  video_url : TEXT <<NULL>>
+  overall_score : FLOAT <<NOT NULL>>
+  module_scores : JSON <<NOT NULL>>
+  module_explanations : JSON <<NOT NULL>>
+  fusion_flags : JSON <<NULL>>
+  verdict : VARCHAR <<NULL>>
+  user_readable_verdict : VARCHAR <<NULL>>
+  confidence_level : VARCHAR <<NULL>>
+  thumbnail_url : TEXT <<NULL>>
+  audio_analysis : JSON <<NULL>>
+  ai_explanation : JSON <<NULL>>
+  created_at : TIMESTAMP
+}
+
+entity "reviews" as reviews {
+  id : INTEGER <<PK>>
+  --
+  user_id : VARCHAR <<NULL, INDEX>>
+  email : VARCHAR <<NULL>>
+  name : VARCHAR <<NULL>>
+  rating : INTEGER <<NOT NULL>>
+  comment : TEXT <<NOT NULL>>
+  created_at : TIMESTAMP
+}
+
+users |o..o{ jobs : user_id
+users |o..o{ saved_reports : user_id
+users |o..o{ reviews : user_id
+jobs |o..o| saved_reports : job_id
+
+jobs -[hidden]right- saved_reports
+saved_reports -[hidden]right- reviews
+@enduml

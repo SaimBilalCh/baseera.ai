@@ -1,0 +1,167 @@
+@startuml
+title Baseera AI - System Class Diagram
+top to bottom direction
+skinparam shadowing false
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam defaultFontSize 10
+skinparam nodesep 24
+skinparam ranksep 28
+skinparam class {
+  BackgroundColor #ffffff
+  BorderColor #546e7a
+  ArrowColor #455a64
+}
+
+package "Identity and Persistence" #e3f2fd {
+  class User {
+    +uid: str
+    +email: str
+    +provider: str
+    +google_id: str?
+  }
+
+  class Job {
+    +job_id: str
+    +user_id: str?
+    +status: str
+    +created_at: datetime
+  }
+
+  class SavedReport {
+    +id: int
+    +job_id: str
+    +user_id: str?
+    +overall_score: float
+    +verdict: str?
+    +module_scores: JSON
+    +module_explanations: JSON
+  }
+
+  class Review {
+    +id: int
+    +user_id: str?
+    +rating: int
+    +comment: str
+  }
+
+  User "0..1" <-- "0..*" Job
+  User "0..1" <-- "0..*" SavedReport
+  User "0..1" <-- "0..*" Review
+  Job "1" <-- "0..1" SavedReport
+  Job -[hidden]right- SavedReport
+  SavedReport -[hidden]right- Review
+}
+
+package "Fact Verification" #f3e5f5 {
+  class FactCheckReport {
+    +available: bool
+    +state: str
+    +claims: List[VerdictItem]
+    +overall_result: OverallResult?
+  }
+
+  class VerdictItem {
+    +claim_id: str
+    +claim: str
+    +verdict: str
+    +confidence: int
+    +key_evidence: List[EvidenceSource]
+  }
+
+  class EvidenceSource {
+    +source_title: str
+    +source_url: str
+    +source_quality: str
+  }
+
+  class OverallResult {
+    +status: str
+    +claims_checked: int
+    +supported: int
+    +refuted: int
+    +mixed: int
+    +unverifiable: int
+  }
+
+  FactCheckReport "1" *-- "0..*" VerdictItem
+  FactCheckReport "1" *-- "0..1" OverallResult
+  VerdictItem "1" *-- "0..*" EvidenceSource
+  VerdictItem -[hidden]down- OverallResult
+}
+
+package "Analysis API Contracts" #e8f5e9 {
+  class AnalysisReport {
+    +job_id: str
+    +timestamp: str
+    +overall_score: int
+    +final_verdict: str
+    +system_confidence: float
+    +modules: Dict
+    +fact_check: Dict?
+  }
+
+  class StatusChecks {
+    +video_found: bool
+    +detection_complete: bool
+    +explanation_generated: bool
+  }
+
+  class Explanation {
+    +text: str
+    +keyframes: List[Keyframe]
+  }
+
+  class Keyframe {
+    +frame_number: int
+    +description: str
+    +image_url: str
+  }
+
+  AnalysisReport "1" *-- "1" StatusChecks
+  AnalysisReport "1" *-- "1" Explanation
+  Explanation "1" *-- "0..*" Keyframe
+  AnalysisReport ..> FactCheckReport : optional JSON payload
+  StatusChecks -[hidden]right- Explanation
+  Explanation -[hidden]right- Keyframe
+}
+
+package "Detector Plugins" #fff3e0 {
+  abstract class BaseDetector {
+    {abstract} +name: str
+    +is_loaded: bool
+    {abstract} +load(device, config): None
+    {abstract} +predict(video, frames, faces, metadata): DetectionResult
+  }
+
+  class DeepfakeEfficientNetDetector {
+    +name: deepfake
+  }
+
+  class AIDinoDetector {
+    +name: ai_generated
+  }
+
+  class SpectraAASIST3AudioDetector {
+    +name: audio_spectra
+  }
+
+  class DetectionResult {
+    +module_name: str
+    +prediction: str
+    +confidence: float
+    +score: float
+    +per_frame_scores: List[float]
+    +flags: List[str]
+  }
+
+  BaseDetector <|-- DeepfakeEfficientNetDetector
+  BaseDetector <|-- AIDinoDetector
+  BaseDetector <|-- SpectraAASIST3AudioDetector
+  BaseDetector ..> DetectionResult
+  DeepfakeEfficientNetDetector -[hidden]down- AIDinoDetector
+  AIDinoDetector -[hidden]down- SpectraAASIST3AudioDetector
+}
+
+@enduml

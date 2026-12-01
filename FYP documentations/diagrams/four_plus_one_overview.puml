@@ -1,0 +1,29 @@
+@startuml
+title 4+1 Architectural View Model\nBaseera AI System Architecture
+top to bottom direction
+skinparam shadowing false
+skinparam linetype ortho
+skinparam roundcorner 8
+skinparam defaultFontSize 12
+skinparam ArrowFontSize 10
+
+rectangle "SCENARIOS (+1 VIEW)\n\nAnalyze video: submit URL or upload\nMonitor progress and review results\nOptional fact-check, save, or export" as Scenarios #fff8e1
+
+together {
+  rectangle "LOGICAL VIEW\n\nCore concepts and capabilities\n- Users, jobs, and saved reports\n- Media ingestion and preprocessing\n- Deepfake, AI, and audio analysis\n- Fusion, explainability, fact-check" as Logical #e3f2fd
+
+  rectangle "DEVELOPMENT VIEW\n\nCode organization\n- Next.js / TypeScript frontend\n- FastAPI backend\n- Detector registry and services\n- PostgreSQL models" as Development #e8f5e9
+
+  rectangle "PROCESS VIEW\n\nRuntime behavior\n- URL / upload analysis workflow\n- Parallel visual model inference\n- Background audio + WebSocket updates\n- Optional fact-check and report export" as Process #f3e5f5
+}
+
+rectangle "PHYSICAL VIEW\n\nDeployment topology\n- Browser and Next.js frontend\n- FastAPI / Uvicorn application host\n- PostgreSQL database and model files\n- Google, Deepgram, Groq, SerpApi" as Physical #e0f2f1
+
+Scenarios -down-> Logical : validates
+Scenarios -down-> Development : validates
+Scenarios -down-> Process : validates
+Logical -right-> Development : realized in
+Development -right[hidden]-> Process
+Development -down-> Physical : deployed on
+Process -down-> Physical : executes on
+@enduml

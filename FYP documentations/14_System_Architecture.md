@@ -5,16 +5,9 @@ Baseera AI is a multimodal forensic analysis platform that detects deepfakes, AI
 
 ## 2. High-Level Architecture
 
-```
-[Frontend: Next.js 16] ←→ [Backend: FastAPI] ←→ [PostgreSQL Database]
-                              ↓
-                    [Detection Pipeline]
-                    ├── Deepfake Detector (DINOv2 ViT-S/14)
-                    ├── AI-Generated Detector (DINOv2 + LogReg)
-                    ├── Audio Detector (Spectra-AASIST3 ONNX)
-                    ├── Fact-Check Pipeline (Deepgram + Groq LLM + SerpApi)
-                    └── Explainability (Grad-CAM)
-```
+![Overall Baseera AI system architecture](diagrams/09_system_architecture.svg)
+
+Diagram source: [09_system_architecture.mmd](diagrams/09_system_architecture.mmd).
 
 ## 3. Technology Stack
 
@@ -25,7 +18,7 @@ Baseera AI is a multimodal forensic analysis platform that detects deepfakes, AI
 | Language | TypeScript | 5.x |
 | UI Library | React | 19.2.3 |
 | Styling | Tailwind CSS v4 | 4.x |
-| Authentication | Firebase Auth | 12.12.0 |
+| Authentication | FastAPI-managed Google OAuth PKCE + signed session | — |
 | Charts | Recharts | 2.15.4 |
 | PDF Generation | @react-pdf/renderer | 4.9.0 |
 | Notifications | Sonner | 2.0.7 |
@@ -55,7 +48,7 @@ Baseera AI is a multimodal forensic analysis platform that detects deepfakes, AI
 | Database | PostgreSQL (localhost:5432/baseera) |
 | Real-time | WebSocket (FastAPI native) |
 | Background Tasks | asyncio (in-process cleanup worker) |
-| Authentication | Firebase Auth (Google + email/password) |
+| Authentication | Google OAuth 2.0 with PKCE plus email/password; signed session bearer/cookie |
 
 ## 4. Architecture Patterns
 

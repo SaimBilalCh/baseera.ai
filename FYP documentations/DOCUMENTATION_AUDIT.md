@@ -37,7 +37,7 @@
 | 24 | `24_Glossary.md` | ✅ Created |
 | — | `README.md` | ✅ Created |
 
-### Mermaid Diagram Files (20 files)
+### Diagram Source Files (22 files)
 
 | # | File | Type | Status |
 |---|------|------|--------|
@@ -52,8 +52,8 @@
 | 09 | `09_system_architecture.mmd` | Graph | ✅ Created |
 | 10 | `10_system_data_flow.mmd` | Flowchart | ✅ Created |
 | 11 | `11_system_sequence.mmd` | Sequence | ✅ Created |
-| 12 | `12_class_diagram.mmd` | Class | ✅ Created |
-| 13 | `13_erd.mmd` | ER | ✅ Created |
+| 12 | `12_class_diagram.puml` | PlantUML Class | ✅ Rendered |
+| 13 | `13_erd.puml` | PlantUML ERD | ✅ Rendered |
 | 14 | `14_component_diagram.mmd` | Graph | ✅ Created |
 | 15 | `15_deployment_diagram.mmd` | Graph | ✅ Created |
 | 16 | `16_user_activity.mmd` | Flowchart | ✅ Created |
@@ -61,6 +61,8 @@
 | 18 | `18_model_inference.mmd` | Flowchart | ✅ Created |
 | 19 | `19_result_aggregation.mmd` | Flowchart | ✅ Created |
 | 20 | `20_training_evolution.mmd` | Flowchart | ✅ Created |
+| 21 | `08_component.puml` | PlantUML Component | ✅ Rendered |
+| 22 | `13_erd.mmd` | Mermaid ER | ✅ Supplementary source |
 
 ---
 
@@ -172,7 +174,7 @@ Verification basis: checkpoint config (`backbone: 'dinov2_vits14'`), parameter c
 
 ## Summary
 
-- **Total files created**: 45 (24 Markdown + 20 Mermaid diagrams + 1 audit)
+- **Total files created**: 47 (24 Markdown + 22 diagram sources, including 3 PlantUML diagrams + 1 audit)
 - **Models investigated**: 8 checkpoint files
 - **Datasets documented**: 5 distinct datasets/splits
 - **Metrics verified**: 14 key metrics with source attribution

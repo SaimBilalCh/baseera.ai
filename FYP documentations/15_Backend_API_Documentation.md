@@ -18,14 +18,7 @@ Submit a video URL for analysis.
 ```
 The `analyses` field accepts the following values: `["overall"]`, `["visual"]`, `["audio"]`, or `["fact_check"]`.
 
-**Response:**
-```json
-{
-  "job_id": "uuid",
-  "message": "Analysis started",
-  "progress_key": "uuid"
-}
-```
+**Response:** `AnalysisReport` JSON containing `job_id`, timestamp, scores, verdicts, modules, metadata, and optional fact-check fields.
 
 ### POST /analyze-upload
 Upload a video file for analysis.
@@ -105,6 +98,6 @@ System health check — returns status of all loaded detectors.
 
 ## 6. Security Considerations
 - CORS restricted to localhost:3000
-- No authentication middleware (Firebase Auth on frontend only)
+- Session authentication implemented by signed bearer/cookie values and database-backed users
 - Input validation via Pydantic models
 - Max video duration: 60 seconds

@@ -596,7 +596,7 @@ The frontend uses:
 - Framer Motion.
 - Recharts.
 - `@react-pdf/renderer`.
-- Firebase Authentication.
+- FastAPI-managed Google OAuth PKCE and email/password authentication.
 
 It provides the interface for submitting videos, following analysis progress, viewing results, managing saved reports and exporting reports as PDFs.
 
@@ -641,7 +641,7 @@ The documented cleanup worker also removes stale analysis artifacts. The system 
 
 The project documentation describes Google sign-in and email/password authentication, along with password hashing, session security and frontend/backend origin configuration.
 
-One documentation inconsistency is worth correcting before your final defense: the README describes a Google OAuth PKCE flow, whereas the current system architecture documents Firebase Authentication with Google and email/password sign-in. The authoritative implementation details should be taken from the current authentication code, not a mixture of older documentation.
+The implemented authentication is FastAPI-managed Google OAuth 2.0 with PKCE plus email/password login. Firebase is not present in the runtime dependencies or backend authentication code.
 
 ## 11. What happens when a user submits a video?
 

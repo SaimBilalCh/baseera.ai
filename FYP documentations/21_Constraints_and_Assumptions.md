@@ -48,7 +48,7 @@
 
 ### 2.3 Technical Assumptions
 - PostgreSQL is available and properly configured
-- Firebase Auth project is set up
+- Google OAuth client credentials are configured for the callback and redirect origins
 - API keys are valid and have sufficient quota
 - FFmpeg and yt-dlp are installed and accessible
 - Python virtual environment has all required packages

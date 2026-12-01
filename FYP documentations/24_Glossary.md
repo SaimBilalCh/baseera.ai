@@ -50,7 +50,7 @@
 
 **False Positive Rate (FPR)**: Proportion of negative samples incorrectly classified as positive. FPR = FP / (FP + TN).
 
-**Firebase Auth**: Google's authentication service providing email/password and OAuth (Google, Facebook, etc.) authentication.
+**Application Session**: A signed bearer token or HMAC-signed cookie issued by FastAPI and used to identify the authenticated user.
 
 ## G
 

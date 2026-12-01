@@ -1,52 +1,26 @@
 %%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#e8eaf6', 'primaryTextColor': '#1a237e', 'primaryBorderColor': '#3f51b5', 'lineColor': '#3f51b5', 'secondaryColor': '#f3e5f5', 'tertiaryColor': '#e0f2f1' }}}%%
-graph TB
-    subgraph Frontend["Frontend - Next.js 16 - localhost:3000"]
-        UI[React UI<br/>TypeScript + Tailwind CSS]
-        Auth[Firebase Auth]
-        PDF[PDF Generation]
-    end
+flowchart LR
+    User([User])
 
-    subgraph Backend["Backend - FastAPI - localhost:8000"]
-        API[REST API + WebSocket]
-        Pipeline[Detection Pipeline]
-        Plugin[Plugin Registry]
-        Explain[Grad-CAM Explainability]
-    end
+    Frontend["Presentation Layer<br/><b>Next.js 16</b><br/>Analysis, results, dashboard,<br/>authentication UI, PDF export"]
+    Backend["Application Layer<br/><b>FastAPI</b><br/>REST API + WebSocket, authentication,<br/>media ingestion, async analysis,<br/>fact-checking, explainability,<br/>result fusion, report management"]
+    Inference["Local Inference<br/>Deepfake: DINOv2 ViT-S/14<br/>AI-generated: DINOv2 ViT-B/14 + Logistic Regression<br/>Audio: Spectra-AASIST3 ONNX"]
+    External["External Services<br/>Google OAuth PKCE<br/>Deepgram, Groq, SerpApi<br/>Video URLs via yt-dlp"]
+    Storage["Persistence<br/>PostgreSQL: users + reports<br/>Local files: uploads, temporary media,<br/>and model weights"]
 
-    subgraph Models["ML Models"]
-        DF[DINOv2 ViT-S/14<br/>Deepfake Detector]
-        DINO[DINOv2 ViT-B/14<br/>+ Logistic Regression]
-        Audio[Spectra-AASIST3<br/>ONNX Audio Detector]
-    end
+    User --> Frontend
+    Frontend <-->|HTTP / REST + WebSocket| Backend
+    Backend -->|Inference requests| Inference
+    Backend -->|OAuth, fact-check, media retrieval| External
+    Backend -->|User and report data, media files| Storage
 
-    subgraph External["External APIs"]
-        DG[Deepgram API<br/>Transcription]
-        GM[Groq LLM<br/>Fact-Check LLM]
-        SP[SerpApi<br/>Web Search]
-    end
-
-    subgraph Storage["Storage"]
-        DB[(PostgreSQL<br/>baseera)]
-        FS[File System<br/>uploads + weights]
-    end
-
-    UI <-->|HTTP + WebSocket| API
-    Auth <-->|Firebase SDK| UI
-    API --> Pipeline
-    Pipeline --> Plugin
-    Plugin --> DF
-    Plugin --> DINO
-    Plugin --> Audio
-    Pipeline --> Explain
-    API --> DB
-    API --> FS
-    Pipeline --> DG
-    Pipeline --> GM
-    Pipeline --> SP
-    PDF --> UI
-
-    style Frontend fill:#e3f2fd,stroke:#1565c0
-    style Backend fill:#f3e5f5,stroke:#7b1fa2
-    style Models fill:#fff3e0,stroke:#e65100
-    style External fill:#e0f2f1,stroke:#00695c
-    style Storage fill:#fce4ec,stroke:#c62828
+    classDef frontend fill:#e3f2fd,stroke:#1565c0,color:#0d47a1
+    classDef backend fill:#f3e5f5,stroke:#7b1fa2,color:#4a148c
+    classDef inference fill:#fff3e0,stroke:#e65100,color:#bf360c
+    classDef external fill:#e0f2f1,stroke:#00695c,color:#004d40
+    classDef storage fill:#fce4ec,stroke:#c62828,color:#880e4f
+    class Frontend frontend
+    class Backend backend
+    class Inference inference
+    class External external
+    class Storage storage

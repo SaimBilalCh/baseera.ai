@@ -1,0 +1,38 @@
+@startuml
+title Baseera AI - 4+1 Logical View
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+package "Application Domain" {
+  class User
+  class Job
+  class SavedReport
+  class Review
+}
+
+package "Analysis Domain" {
+  class VideoIngestion
+  class Preprocessing
+  class DeepfakeAnalysis
+  class AIGeneratedAnalysis
+  class AudioAuthenticity
+  class ResultFusion
+  class Explainability
+  class FactVerification
+  class ReportGeneration
+}
+
+User "1" -- "0..*" Job
+Job "1" -- "0..1" SavedReport
+User "1" -- "0..*" Review
+VideoIngestion --> Preprocessing
+Preprocessing --> DeepfakeAnalysis
+Preprocessing --> AIGeneratedAnalysis
+Preprocessing --> AudioAuthenticity
+DeepfakeAnalysis --> ResultFusion
+AIGeneratedAnalysis --> ResultFusion
+AudioAuthenticity --> ResultFusion
+FactVerification --> ReportGeneration
+ResultFusion --> Explainability
+Explainability --> ReportGeneration
+@enduml

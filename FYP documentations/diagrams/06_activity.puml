@@ -1,0 +1,66 @@
+@startuml
+title Baseera AI - UML Activity Diagram
+skinparam shadowing false
+
+|User|
+start
+:Submit URL or file;
+
+|Frontend|
+if (Authenticated?) then (no)
+  :Open login flow;
+  stop
+else (yes)
+endif
+
+|FastAPI|
+:Validate request and analyses;
+if (Input valid?) then (no)
+  :Return validation or download error;
+  stop
+else (yes)
+endif
+
+:Fetch or store video;
+if (Duration <= 60 seconds?) then (no)
+  :Return duration error;
+  stop
+else (yes)
+endif
+
+:Extract frames and audio;
+if (Evidence available?) then (no)
+  :Mark result inconclusive;
+else (yes)
+  fork
+    :Run deepfake and AI-generated visual detection;
+  fork again
+    :Run Spectra-AASIST3 audio detection;
+  fork again
+    if (Fact-check requested?) then (yes)
+      :Transcribe, extract claims, search evidence, verify;
+    else (no)
+      :Skip fact-check;
+    endif
+  end fork
+endif
+
+:Fuse scores and apply gates;
+:Generate explanation and heatmaps;
+:Aggregate report;
+
+|Frontend|
+:Display report;
+if (PDF requested?) then (yes)
+  :Generate downloadable PDF;
+else (no)
+endif
+
+if (Save report?) then (yes)
+  |Database|
+  :Persist SavedReport;
+endif
+
+|Frontend|
+stop
+@enduml

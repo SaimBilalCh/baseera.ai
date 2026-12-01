@@ -1,0 +1,57 @@
+@startuml
+title Baseera AI - UML Use Case Diagram
+left to right direction
+skinparam shadowing false
+skinparam actorStyle awesome
+
+actor "Guest User" as Guest
+actor "Authenticated User" as User
+actor "Google OAuth" as Google
+actor "Deepgram" as Deepgram
+actor "Groq LLM" as Groq
+actor "SerpApi" as Serp
+
+rectangle "Baseera AI System" {
+  usecase "Register" as Register
+  usecase "Login" as Login
+  usecase "Authenticate with Google" as OAuth
+  usecase "Submit video URL" as URL
+  usecase "Upload video file" as Upload
+  usecase "Initiate analysis" as Analyze
+  usecase "View analysis results" as View
+  usecase "View AI-generated explanation" as Explanation
+  usecase "Save report" as Save
+  usecase "View previous reports" as Previous
+  usecase "Delete report" as Delete
+  usecase "Download PDF report" as PDF
+  usecase "Submit system review" as Review
+  usecase "Transcribe audio" as Transcribe
+  usecase "Verify factual claims" as FactCheck
+}
+
+Guest -- Register
+Guest -- Login
+Guest -- OAuth
+
+User -- URL
+User -- Upload
+User -- Analyze
+User -- View
+User -- Explanation
+User -- Save
+User -- Previous
+User -- Delete
+User -- PDF
+User -- Review
+
+Google -- OAuth
+Analyze ..> Transcribe : <<include>> when audio/fact-check
+Analyze ..> FactCheck : <<include>> when fact-check selected
+Deepgram -- Transcribe
+Groq -- FactCheck
+Serp -- FactCheck
+
+URL .> Analyze : <<include>>
+Upload .> Analyze : <<include>>
+Save .> Previous : <<extend>>
+@enduml

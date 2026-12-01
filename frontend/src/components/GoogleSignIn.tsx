@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -37,12 +36,7 @@ export function GoogleSignIn() {
       onClick={handleSignIn}
       className="cursor-pointer flex items-center justify-center w-full gap-3 py-4 rounded-sm bg-(--secondary) hover:bg-(--secondary)/80 border border-(--primary)/20 text-(--primary) text-sm md:text-base font-bold shadow-sm transition-all"
     >
-      <Image
-        src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
-        alt="Google"
-        width={24}
-        height={24}
-      />
+      <span aria-hidden="true" className="text-lg font-black">G</span>
       Continue with Google
     </button>
   );

@@ -1,0 +1,29 @@
+@startuml
+title Baseera AI - 4+1 +1 Scenario: Video Analysis
+actor User
+participant "Next.js" as UI
+participant "FastAPI" as API
+participant "Video Pipeline" as Pipeline
+participant "Detectors" as Detectors
+participant "Fact-Check" as Fact
+participant "Explainability" as Explain
+database "PostgreSQL" as DB
+
+User -> UI : Submit social-media video
+UI -> API : POST /analyze
+API -> DB : Create Job
+API -> Pipeline : Fetch, preprocess, sample frames
+API -> Detectors : Run visual and optional audio analysis
+Detectors --> API : Scores and flags
+
+opt Fact-check requested
+  API -> Fact : Transcribe and verify claims
+  Fact --> API : Evidence-backed claims
+end
+
+API -> Explain : Generate heatmaps and explanation
+Explain --> API : Explainability assets
+API -> DB : Update Job / optionally save report
+API --> UI : AnalysisReport
+UI --> User : Results and PDF option
+@enduml

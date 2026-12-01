@@ -1,7 +1,7 @@
 # Baseera AI — FYP Documentation Index
 
 **Project:** Deepfake Detection and Explainability System for Social Media Videos
-**Last Updated:** 2026-09-02
+**Last Updated:** 2026-12-01
 
 ---
 
@@ -78,7 +78,15 @@
 
 ---
 
-## Mermaid Diagrams
+## Diagram Sources
+
+The consolidated [Mandatory System Diagrams](MANDATORY_SYSTEM_DIAGRAMS.md) document contains all ten required diagrams: system flow, development Gantt chart, use-case, 4+1 views, class, activity, sequence, component, deployment, and ERD.
+
+Notation validation was completed on 2026-11-30:
+- Mermaid diagram blocks rendered successfully with Mermaid CLI.
+- PlantUML Gantt, system flow, UML use case, class, ERD, activity, component, deployment, and 4+1 sources rendered successfully with PlantUML 1.2025.3.
+- Class, component, and ERD sources and SVGs were revalidated on 2026-12-01.
+- Compact system-flow source and SVG were revalidated after the latest layout update (532 × 1150 px).
 
 All source diagram files are in the [`diagrams/`](diagrams/) directory.
 
@@ -99,12 +107,17 @@ All source diagram files are in the [`diagrams/`](diagrams/) directory.
 
 | File | Type | Description |
 |------|------|-------------|
+| [01_system_flow.puml](diagrams/01_system_flow.puml) | PlantUML Activity | Compact, single-page system flow |
+| [02_development_timeline.puml](diagrams/02_development_timeline.puml) | PlantUML Gantt | Six-phase project timeline |
+| [08_component.puml](diagrams/08_component.puml) | PlantUML Component | Frontend, API, services, models, and integrations |
+| [four_plus_one_overview.puml](diagrams/four_plus_one_overview.puml) | PlantUML Overview | Combined 4+1 architectural views |
 | [09_system_architecture.mmd](diagrams/09_system_architecture.mmd) | Graph | High-level system architecture |
 | [10_system_data_flow.mmd](diagrams/10_system_data_flow.mmd) | Flowchart | Data flow through the system |
 | [11_system_sequence.mmd](diagrams/11_system_sequence.mmd) | Sequence | Complete analysis sequence diagram |
-| [12_class_diagram.mmd](diagrams/12_class_diagram.mmd) | Class | Plugin detector class hierarchy |
-| [13_erd.mmd](diagrams/13_erd.mmd) | ER | Database entity-relationship diagram |
-| [14_component_diagram.mmd](diagrams/14_component_diagram.mmd) | Graph | System component diagram |
+| [12_class_diagram.puml](diagrams/12_class_diagram.puml) | PlantUML Class | Packaged system class diagram |
+| [13_erd.puml](diagrams/13_erd.puml) | PlantUML ERD | Database tables and logical relationships |
+| [13_erd.mmd](diagrams/13_erd.mmd) | Mermaid ER | Supplementary ERD source |
+| [14_component_diagram.mmd](diagrams/14_component_diagram.mmd) | Graph | Supplementary system topology |
 | [15_deployment_diagram.mmd](diagrams/15_deployment_diagram.mmd) | Graph | Deployment infrastructure |
 | [16_user_activity.mmd](diagrams/16_user_activity.mmd) | Flowchart | User activity flow |
 | [17_analysis_workflow.mmd](diagrams/17_analysis_workflow.mmd) | Flowchart | End-to-end analysis workflow |

@@ -49,7 +49,7 @@ export default function PrivacyPolicyPage() {
             <div className="space-y-3 text-sm">
               <div>
                 <h3 className="font-bold text-(--primary) mb-1">Account Information</h3>
-                <p>When you create an account, we collect your name, email address, and authentication credentials managed through Firebase Authentication.</p>
+                <p>When you create an account, we collect your name, email address, password hash or Google profile identifier, and session identity managed by Baseera AI&apos;s FastAPI backend.</p>
               </div>
               <div>
                 <h3 className="font-bold text-(--primary) mb-1">Media Files</h3>
@@ -84,7 +84,7 @@ export default function PrivacyPolicyPage() {
               Our Service integrates with the following third-party providers for specific functionality:
             </p>
             <ul className="list-disc list-inside space-y-2 text-sm">
-              <li><strong>Firebase (Google)</strong> — User authentication and session management.</li>
+              <li><strong>Google OAuth 2.0</strong> — Optional sign-in and profile information.</li>
               <li><strong>Deepgram</strong> — Audio transcription for fact-checking pipelines.</li>
               <li><strong>Groq</strong> — Large language model inference for claim extraction and verification.</li>
               <li><strong>SerpApi</strong> — Web search for evidence gathering during fact verification.</li>
@@ -104,7 +104,7 @@ export default function PrivacyPolicyPage() {
           <section className="space-y-4">
             <h2 className="text-xl font-black text-(--primary)">6. Data Security</h2>
             <p className="text-sm">
-              We implement industry-standard security measures including encrypted data transmission (TLS), secure authentication via Firebase, and access controls. However, no method of electronic storage or transmission is 100% secure, and we cannot guarantee absolute security.
+              We implement industry-standard security measures including encrypted data transmission (TLS when deployed with HTTPS), signed sessions, password hashing, and application-level access controls. However, no method of electronic storage or transmission is 100% secure, and we cannot guarantee absolute security.
             </p>
           </section>
 

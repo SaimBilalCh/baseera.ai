@@ -1,0 +1,23 @@
+@startgantt
+title Baseera AI Project Milestones (Nov 2025 - Nov 2026)
+printscale monthly
+Project starts the 1st of November 2025
+-- Phase 1: Project Proposal and Research --
+[Proposal and research] starts 2025-11-01 and ends 2026-01-31
+[Proposal and research] is colored in LightBlue
+-- Phase 2: Requirements and System Design --
+[Requirements and design] starts 2026-02-01 and ends 2026-04-30
+[Requirements and design] is colored in LightGreen
+-- Phase 3: AI Model Development --
+[AI model development] starts 2026-03-01 and ends 2026-07-31
+[AI model development] is colored in Plum
+-- Phase 4: Web Application Development --
+[Web application] starts 2026-03-01 and ends 2026-09-30
+[Web application] is colored in Khaki
+-- Phase 5: Integration and Testing --
+[Integration and testing] starts 2026-09-01 and ends 2026-10-31
+[Integration and testing] is colored in LightSalmon
+-- Phase 6: Documentation and Final Defence --
+[Documentation and defence] starts 2026-10-01 and ends 2026-11-30
+[Documentation and defence] is colored in LightSteelBlue
+@endgantt

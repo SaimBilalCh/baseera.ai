@@ -27,7 +27,7 @@ Next.js 16 (App Router) frontend with TypeScript and Tailwind CSS v4. Serves as 
 | Footer | Page footer |
 | GoogleSignIn | Google OAuth button |
 | Providers | Context providers wrapper |
-| AuthProvider | Firebase auth state management |
+| AuthProvider | FastAPI session state and Google OAuth token handling |
 | ExplanationModal | Full-screen explanation viewer with keyframes |
 | FactCheckSection | Fact-verification results display |
 | ReportTemplate | PDF document template |

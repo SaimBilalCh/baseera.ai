@@ -47,7 +47,7 @@ Baseera AI is deployed as a local development application. No production deploym
 | Variable | Purpose |
 |----------|---------|
 | NEXT_PUBLIC_API_BASE_URL | Backend URL (http://127.0.0.1:8000) |
-| NEXT_PUBLIC_FIREBASE_* | Firebase configuration |
+| NEXT_PUBLIC_API_BASE_URL | FastAPI origin used by the frontend |
 
 ## 4. Model Files
 | Model | Path | Size |
@@ -60,7 +60,7 @@ Baseera AI is deployed as a local development application. No production deploym
 ## 5. External Dependencies
 | Service | Purpose | API Required |
 |---------|---------|-------------|
-| Firebase Auth | User authentication | Yes (project config) |
+| Google OAuth 2.0 | Google sign-in | Yes (Google client credentials) |
 | Deepgram | Speech-to-text | Yes (API key) |
 | Groq LLM | LLM for fact-checking | Yes (API key) |
 | SerpApi | Web search | Yes (API key) |

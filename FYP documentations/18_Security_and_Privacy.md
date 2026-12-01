@@ -26,7 +26,7 @@
 ## 2. Not Implemented (Future Improvements)
 
 ### 2.1 Authentication
-- ⚠️ Firebase Auth exists on frontend but no backend middleware
+- ⚠️ Authentication is implemented by FastAPI session bearer/cookie helpers, but protected report routes also rely on application/user-id handling
 - No JWT validation on API endpoints
 - Any client can call any endpoint
 
@@ -45,8 +45,8 @@
 
 ## 3. Privacy Considerations
 - Uploaded videos are temporary (20-min TTL)
-- No user accounts stored in project database (Firebase handles auth)
-- User IDs are Firebase UIDs, not personally identifiable
+- Password and Google users are stored in the PostgreSQL `users` table
+- User IDs are application UUIDs or Google subject identifiers and are used for report isolation
 - No video content is shared with external services except:
   - Deepgram API (audio transcription)
   - Groq API (claim extraction/verification)

@@ -59,7 +59,7 @@ export default function SecurityPage() {
                   <Lock size={20} />
                 </div>
                 <h3 className="font-bold text-(--primary)">Secure Authentication</h3>
-                <p className="text-sm text-(--primary)/70">User authentication is handled by Firebase Authentication with industry-standard protocols. Passwords are never stored or accessible by our systems.</p>
+                <p className="text-sm text-(--primary)/70">User authentication is handled by FastAPI with hashed passwords and signed email/password or Google OAuth sessions. Password plaintext is never stored.</p>
               </div>
               <div className="bg-white/40 backdrop-blur-md rounded-2xl p-6 border border-white/60 shadow-sm space-y-3">
                 <div className="p-2.5 rounded-xl bg-(--primary)/10 text-(--primary) w-fit">

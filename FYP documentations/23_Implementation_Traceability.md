@@ -21,7 +21,7 @@ This matrix maps requirements to implementations, ensuring every major requireme
 | FR-09: Report Management | Save reports | main.py (/save-report) | SQLAlchemy ORM | — | PostgreSQL | Manual testing | 17_Database |
 | FR-09: Report Management | Dashboard | dashboard/page.tsx | React + Recharts | — | — | UI testing | 16_Frontend |
 | FR-10: Real-Time Progress | WebSocket streaming | live_events.py + main.py | FastAPI WebSocket | — | — | Manual testing | 15_Backend_API |
-| FR-11: Authentication | Firebase Auth | AuthProvider.tsx + firebase.ts | Firebase SDK | — | — | Manual testing | 16_Frontend |
+| FR-11: Authentication | Google OAuth PKCE and password login | AuthProvider.tsx + backend /auth/* routes | FastAPI + PostgreSQL | — | — | Manual testing | 16_Frontend |
 | NFR-01: Performance | CPU inference | All detector code | PyTorch/ONNX Runtime | All models | — | Timing measurements | 19_Deployment |
 | NFR-02: Accuracy | ≥85% F1 | training + evaluation | DINOv2 ViT-S/14 | best_model.pth | 1106 videos | 83.75% F1 (val 86.08%) | 13_Final_Evaluation |
 | NFR-03: Reliability | Cleanup worker | cleanup_worker.py | asyncio background task | — | — | 20-min TTL verified | 15_Backend_API |

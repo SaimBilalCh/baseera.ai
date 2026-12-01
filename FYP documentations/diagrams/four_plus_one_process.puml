@@ -1,0 +1,34 @@
+@startuml
+title Baseera AI - 4+1 Process View
+actor User
+participant "Next.js Frontend" as UI
+participant "FastAPI API" as API
+participant "WebSocket Manager" as WS
+participant "Visual Pipeline" as Vis
+participant "Audio Task" as Aud
+participant "Fact-Check Task" as FC
+database "PostgreSQL" as DB
+
+User -> UI : Submit URL or file
+UI -> API : POST /analyze or /analyze-upload
+API -> DB : Create processing Job
+API -> WS : Initialize progress
+WS --> UI : Progress snapshot/events
+API -> Vis : Execute visual inference
+
+par
+  Vis --> API : Deepfake and AI scores
+else
+  Aud -> WS : Publish audio_state/audio_result
+end
+
+opt Fact-check selected
+  API -> FC : Transcribe and verify claims
+  FC --> API : Claims and evidence
+end
+
+API -> API : Fuse results and explain
+API -> DB : Update or save report
+API --> UI : AnalysisReport JSON
+UI --> User : Display report
+@enduml

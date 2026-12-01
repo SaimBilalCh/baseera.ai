@@ -1,5 +1,16 @@
 %%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#e8eaf6', 'primaryTextColor': '#1a237e', 'primaryBorderColor': '#3f51b5', 'lineColor': '#3f51b5' }}}%%
 erDiagram
+    users {
+        integer id PK
+        varchar uid UK
+        varchar email UK
+        text password_hash
+        varchar name
+        text picture
+        varchar provider
+        varchar google_id UK
+        timestamp created_at
+    }
     jobs {
         varchar job_id PK
         varchar user_id
@@ -20,7 +31,16 @@ erDiagram
         varchar user_readable_verdict
         varchar confidence_level
         text thumbnail_url
+        json audio_analysis
+        json ai_explanation
         timestamp created_at
     }
-
-    jobs ||--o| saved_reports : "job_id"
+    reviews {
+        integer id PK
+        varchar user_id
+        varchar email
+        varchar name
+        integer rating
+        text comment
+        timestamp created_at
+    }

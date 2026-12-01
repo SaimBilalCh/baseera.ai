@@ -1,0 +1,42 @@
+@startuml
+title Baseera AI - 4+1 Physical/Deployment View
+left to right direction
+skinparam nodeStyle rectangle
+skinparam shadowing false
+
+node "User Device" {
+  artifact "Web Browser" as Browser
+}
+
+node "Verified Development Host" {
+  node "Frontend :3000" {
+    artifact "Next.js 16" as Frontend
+  }
+
+  node "Backend :8000" {
+    artifact "FastAPI/Uvicorn" as Backend
+    artifact "PyTorch model weights" as Models
+    artifact "ONNX audio model" as AudioModel
+    artifact "Local uploads" as Uploads
+  }
+
+  database "PostgreSQL :5432" as DB
+}
+
+cloud "Google OAuth" as Google
+cloud "Deepgram API" as Deepgram
+cloud "Groq API" as Groq
+cloud "SerpApi" as Serp
+
+Browser -- Frontend : HTTP
+Browser -- Backend : HTTP / WebSocket
+Frontend -- Backend : JSON/HTTP
+Backend -- Models
+Backend -- AudioModel
+Backend -- Uploads
+Backend -- DB : asyncpg/TCP
+Backend -- Google : HTTPS
+Backend -- Deepgram : HTTPS
+Backend -- Groq : HTTPS
+Backend -- Serp : HTTPS
+@enduml
